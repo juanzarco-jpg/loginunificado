@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QOPA DevSpace Project Spec",
+  "description": "Contrato ÚNICO de project-spec.json: agentes, validación de escrituras y UI siguen este schema. Las historias completas viven en stories/US-NNN/story.json (ver story.schema.json); aquí solo queda su índice derivado.",
+  "type": "object",
+  "required": [
+    "project",
+    "requirements",
+    "open_questions",
+    "status"
+  ],
+  "properties": {
+    "spec_schema_version": {
+      "type": "number",
+      "description": "Versión del contrato (3 = listas editables con ID; decisions con `text`). La estampa la extensión."
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        }
+      }
+    },
+    "status": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "last_updated": {
+      "type": "string",
+      "description": "ISO. La actualiza quien edita."
+    },
+    "tech_stack_detected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Derivada de discovery — strings planos."
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Derivada de discovery — strings planos."
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Derivada de discovery — strings planos."
+    },
+    "requirements": {
+      "type": "object",
+      "description": "Capturados/aceptados por el usuario. Referenciables desde historias vía linked_requirements.",
+      "required": [
+        "functional",
+        "non_functional"
+      ],
+      "properties": {
+        "functional": {
+          "type": "array",
+          "description": "Requerimientos funcionales capturados. Ítems {id: \"RF-NNN\", text}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^RF-[0-9]+$"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "non_functional": {
+          "type": "array",
+          "description": "Requerimientos no funcionales capturados. Ítems {id: \"RNF-NNN\", text}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^RNF-[0-9]+$"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "suggested_requirements": {
+      "type": "object",
+      "description": "Candidatos pendientes (NO se auto-aceptan). Al promoverse a requirements ganan un id RF-/RNF- nuevo. La secuencia SUG- es global entre functional y non_functional.",
+      "required": [
+        "functional",
+        "non_functional"
+      ],
+      "properties": {
+        "functional": {
+          "type": "array",
+          "description": "Sugerencias funcionales. Ítems {id: \"SUG-NNN\", text}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^SUG-[0-9]+$"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "non_functional": {
+          "type": "array",
+          "description": "Sugerencias no funcionales. Ítems {id: \"SUG-NNN\", text}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^SUG-[0-9]+$"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "open_questions": {
+      "type": "array",
+      "description": "Preguntas abiertas vigentes. Se cierran SOLO con respuesta del usuario: se elimina la pregunta y se registra la resolución en decisions referenciando su id. Ítems {id: \"OQ-NNN\", question}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^OQ-[0-9]+$"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "description": "Decisiones registradas (arquitectura, negocio, alcance). Ítems {id: \"DEC-NNN\", text} con question/type/at opcionales. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^DEC-[0-9]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "La decisión tomada y su razón."
+          },
+          "question": {
+            "type": "string",
+            "description": "Pregunta/contexto que originó la decisión (p.ej. la OQ- que cierra)."
+          },
+          "type": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "array",
+      "description": "Notas técnicas/de negocio con evidencia. Ítems {id: \"NOTE-NNN\", text}. IDs secuenciales, nunca se reutilizan; si falta o se duplica un id, el sistema asigna el siguiente.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^NOTE-[0-9]+$"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "user_stories": {
+      "type": "array",
+      "description": "ÍNDICE DERIVADO de historias — NO editar: el contenido completo vive en stories/US-NNN/story.json y este índice se sincroniza automáticamente.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^US-[0-9]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "todo",
+              "in-progress",
+              "testing",
+              "done"
+            ]
+          },
+          "priority": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "linked_requirements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^R(F|NF)-[0-9]+$"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "active_change_id": {
+      "type": "string",
+      "description": "Lo gestiona create_change — no editar directamente."
+    },
+    "changes_index": {
+      "type": "array",
+      "description": "Índice de changes — lo gestiona create_change, no editar directamente.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "story_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "applied_at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "traceability": {
+      "type": "object"
+    },
+    "discovery": {
+      "type": "object",
+      "description": "La gestionan los flujos de discovery — no editar directamente."
+    },
+    "agent_guidelines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "docs": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "existing_system": {
+      "type": "object"
+    }
+  }
+}

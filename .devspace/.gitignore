@@ -1,0 +1,3 @@
+state/
+changes/*/chat/snapshots/
+hooks.local.json

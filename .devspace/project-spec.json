@@ -1,0 +1,280 @@
+{
+  "spec_schema_version": 3,
+  "project": {
+    "name": "loginunificado",
+    "description": "Monex - Login Centralizado Único. Módulo Authenticator (microservicio fachada con enrutamiento inteligente) sobre Azure Red Hat OpenShift (ARO), con enrutamiento a Microsoft Entra ID (internos, MFA y JWT) y WSO2 vía enlace privado Axtel (externos).",
+    "domain": "Autenticación centralizada de identidad"
+  },
+  "summary": "Fase 1 del módulo Authenticator de Monex: microservicio fachada (`auth`) que enruta cada solicitud de autenticación según el `application_id` registrado en la Base de Datos Interna de Aplicaciones, hacia Microsoft Entra ID (colaboradores internos, redirección a pantallas nativas con MFA) o hacia WSO2 on-premise por enlace privado Axtel (clientes externos). Incluye normalización/intercambio/emisión de tokens, registro centralizado de eventos para auditoría, APIs internas estandarizadas, pantalla de administración (`auth-admin-ui`) protegida con roles/claims de Entra ID y el componente consumidor (`auth-consumer`) con microfront de login desacoplado o consumo directo por APIs.",
+  "requirements": {
+    "functional": [
+      {
+        "id": "RF-001",
+        "text": "Proporcionar servicios internos de autenticación mediante APIs — Exposición de endpoints estandarizados dentro del namespace para el procesamiento de solicitudes de autenticación de las aplicaciones cliente. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-002",
+        "text": "Integrarse con los proveedores corporativos de identidad autorizados — Conectividad e interoperabilidad segura con los servicios de identidad oficiales definidos por la arquitectura institucional (Microsoft Entra ID y WSO2). (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-003",
+        "text": "Validar la autenticidad e integridad de tokens de identidad — Mecanismos de verificación criptográfica de firmas, vigencia y claims de los tokens emitidos durante las sesiones de usuario. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-004",
+        "text": "Realizar intercambio o emisión de tokens cuando sea requerido por los procesos de autenticación — Generación y transformación de tokens normalizados (como JWT) tras completarse satisfactoriamente el flujo con el proveedor de identidad correspondiente. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-005",
+        "text": "Registrar eventos para fines de auditoría — Captura y almacenamiento centralizado de las transacciones y eventos relevantes de autenticación para su trazabilidad y control. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-006",
+        "text": "Canalizar autenticaciones de usuarios internos hacia Entra ID — Enrutamiento de las solicitudes de colaboradores internos hacia la plataforma de Microsoft Entra ID apalancando sus flujos oficiales y MFA nativo. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-007",
+        "text": "Canalizar autenticaciones de usuarios externos hacia WSO2 — Enrutamiento y adaptación de las solicitudes de usuarios externos (banca de personas y empresas) hacia la infraestructura local de WSO2 vía enlace privado Axtel. (§4.4 Requisitos funcionales)"
+      },
+      {
+        "id": "RF-008",
+        "text": "Mantener la abstracción de los proveedores de identidad frente a las aplicaciones consumidoras — Ocultamiento de la complejidad y protocolos específicos de los proveedores de identidad (Entra ID / WSO2) mediante una interfaz y librería unificada (auth-consumer). (§4.4 Requisitos funcionales)"
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "RNF-001",
+        "text": "Resguardo Seguro de Credenciales — Almacenamiento de variables sensibles en OpenShift Secrets y Base de Datos interna, evitando credenciales expuestas en código o en aplicaciones cliente. (§4.5 Requisitos no funcionales)"
+      },
+      {
+        "id": "RNF-002",
+        "text": "Aislamiento de Red WSO2 — La plataforma WSO2 no estará expuesta a internet; su acceso se restringirá exclusivamente al tráfico originado desde el clúster ARO. (§4.5 Requisitos no funcionales)"
+      },
+      {
+        "id": "RNF-003",
+        "text": "Aislamiento del Namespace Authenticator — El namespace authenticator no se expondrá públicamente; los aplicativos cliente consumirán la fachada mediante comunicación interna o Microfront. (§4.5 Requisitos no funcionales)"
+      },
+      {
+        "id": "RNF-004",
+        "text": "Control de Exposición en WAF — El WAF App Gateway de Azure expondrá únicamente las rutas explícitamente autorizadas del namespace authenticator. (§4.5 Requisitos no funcionales)"
+      },
+      {
+        "id": "RNF-005",
+        "text": "Alta Disponibilidad — Los microservicios en ARO se desplegarán con múltiples réplicas y políticas de autorrecuperación para garantizar disponibilidad continua. (§4.5 Requisitos no funcionales)"
+      },
+      {
+        "id": "RNF-006",
+        "text": "Desempeño y Latencia — El tiempo de respuesta propio de la fachada auth será inferior a 150 milisegundos (excluyendo latencia de IdPs externos). (§4.5 Requisitos no funcionales)"
+      }
+    ]
+  },
+  "suggested_requirements": {
+    "functional": [
+      {
+        "id": "SUG-001",
+        "text": "[derivado] Exponer un endpoint de introspección/revalidación de sesión (validación de vigencia del JWT emitido) para que las aplicaciones cliente verifiquen su sesión sin llamar directamente a los IdP — coherente con «validación de la lógica de revalidación de token/sesión en auth-consumer» de §3.1."
+      },
+      {
+        "id": "SUG-002",
+        "text": "[derivado] Versionar el catálogo de aplicaciones y los parámetros de enrutamiento (application_id, canal de autenticación, URIs de retorno, estado activo) con fecha de vigencia, para auditar los cambios hechos desde auth-admin-ui — coherente con RF-005 y con el entregable «Módulo de registro centralizado»."
+      }
+    ],
+    "non_functional": [
+      {
+        "id": "SUG-003",
+        "text": "[derivado] Definir una ventana de retención mínima del registro de auditoría (por ejemplo 12 meses) y su mecanismo de rotación, dado que §4.4/§4.5 no fijan retención."
+      },
+      {
+        "id": "SUG-004",
+        "text": "[derivado] Definir un presupuesto de latencia por salto (fachada → IdP interno, fachada → WSO2 por Axtel) además del límite propio de 150 ms de RNF-006, que excluye explícitamente la latencia de IdPs externos."
+      }
+    ]
+  },
+  "open_questions": [
+    {
+      "id": "OQ-001",
+      "question": "§8 (Criterios de aceptación) cita «RF-12», que no existe en la matriz de §4.4 (solo RF-001..RF-008) y usa numeración de 2 dígitos («RF-01», «RF-02»). ¿RF-12 debe mapearse a RF-004 + RF-008 (emisión/intercambio de tokens y abstracción de proveedores), o es un requisito adicional no documentado?"
+    },
+    {
+      "id": "OQ-002",
+      "question": "El documento no fija versiones exactas del stack (Spring Boot, Java, Spring Security, cliente OIDC). ¿Se autoriza el stack [derivado] propuesto en specs/architecture §2 (Spring Boot 3.3.x, Java 17 LTS, Spring Security 6.3.x) como base de Fase 1?"
+    },
+    {
+      "id": "OQ-003",
+      "question": "La «Base de Datos Interna de Aplicaciones» no tiene motor ni versión asignada en el documento y su modelo relacional se describe como actividad de Monex (§3.1). ¿Se adopta PostgreSQL 16 [derivado] como motor del namespace authenticator, o lo define Monex?"
+    },
+    {
+      "id": "OQ-004",
+      "question": "El documento describe `auth-consumer` (microfront de login desacoplado) y `auth-admin-ui` (pantalla de administración) sin indicar framework de UI ni empaquetado. ¿Qué stack de frontend se autoriza para ambos artefactos?"
+    },
+    {
+      "id": "OQ-005",
+      "question": "No hay tokens de identidad visual, tipografía ni grilla definidos para `auth-admin-ui` ni para el microfront de login. ¿Se adopta el design system corporativo Monex (a confirmar) o se autoriza una propuesta [derivado] documentada en specs/product §4?"
+    },
+    {
+      "id": "OQ-006",
+      "question": "El documento no especifica el destino ni el formato del registro centralizado de eventos (RF-005): ¿misma base de datos interna del namespace, base dedicada, o reenvío a un SIEM de Monex? ¿Y qué roles/claims de Entra ID habilitan el acceso a auth-admin-ui y la consulta de auditoría?"
+    },
+    {
+      "id": "OQ-007",
+      "question": "§4.7 excluye «Administración Avanzada de Sesiones (SSO)» y la gestión de contraseñas, pero §2/§3.1 mencionan «validación de la lógica de revalidación de token/sesión en auth-consumer». ¿La revalidación de sesión por `auth-consumer` queda dentro de Fase 1 o es parte del módulo de administración de sesiones excluido?"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "text": "El módulo Authenticator se implementa como un microservicio fachada único (`auth`) que enruta de forma inteligente cada solicitud de autenticación hacia Microsoft Entra ID o WSO2 según la regla configurada para el `application_id` registrado en la Base de Datos Interna de Aplicaciones. Razón: evitar que cada equipo de desarrollo integre Entra ID o WSO2 por separado, lo que generaba divergencias técnicas, configuraciones heterogéneas y alto costo de mantenimiento. (Fuente: doc §1 Resumen ejecutivo y §2 Arquitectura propuesta)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-002",
+      "text": "Los colaboradores internos se autentican por redirección directa a las pantallas nativas de Microsoft Entra ID (que ya incluyen MFA centralizado); no se desarrollan pantallas propias de login ni de MFA para ese flujo. Razón: Entra ID proporciona MFA nativo activable de forma centralizada y Monex se desentiende de mantener interfaces propias. (Fuente: doc §1 Resumen ejecutivo y §2 Arquitectura propuesta)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-003",
+      "text": "WSO2 permanece on-premise, aislado de internet y accesible únicamente desde el clúster ARO a través del enlace privado Axtel; los protocolos usados son SAML 2.0, Client Credentials, PKCS12 y OIDC. Razón: WSO2 opera a nivel de servicios/APIs backend, sin pantallas para usuarios finales. (Fuente: doc §2 Arquitectura propuesta y §4.5 RNF-002)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-004",
+      "text": "Las credenciales y variables sensibles se resguardan en OpenShift Secrets dentro del namespace `authenticator`; la integración con la bóveda CyberArk queda relegada a una etapa posterior. Razón: exclusión explícita de §4.7 Fuera de alcance. (Fuente: doc §2 Arquitectura propuesta y §4.7 Fuera de alcance)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-005",
+      "text": "El catálogo de aplicaciones autorizadas (matriz `application_id` → llaves, secretos, URIs de retorno y canal de autenticación) se centraliza en una Base de Datos Interna dentro del namespace, y no en los frontends ni configuraciones locales de cada aplicativo cliente. Razón: evitar credenciales sensibles dispersas en los aplicativos. (Fuente: doc §2 Arquitectura propuesta)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-006",
+      "text": "Se entrega un componente consumidor estándar `auth-consumer` con dos alternativas para WSO2: microfront de login desacoplado desplegado en el namespace de cada aplicativo cliente, o consumo directo de APIs REST para aplicaciones que ya tienen pantalla propia (caso de referencia: portal Ahorro Institucional). Para Entra ID, `auth-consumer` solo gestiona la redirección transparente y la recepción del token. Razón: resolver de inmediato la captura de credenciales de WSO2 sin exponer el namespace central a internet. (Fuente: doc §2 Estrategia de Pantallas y Componente Consumidor)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-007",
+      "text": "El stack de implementación del microservicio es Spring Boot (Java), según la instrucción del equipo; las versiones exactas se proponen marcadas [derivado] en specs/architecture §2 y quedan sujetas a confirmación (OQ-002). Razón: el documento define la arquitectura y los protocolos, pero no el framework de implementación. (Fuente: doc §2/§3.1 + instrucción del equipo)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-008",
+      "text": "La exposición del namespace `authenticator` se controla en dos capas: WAF Radware perimetral (URLs públicas de la institución) y WAF App Gateway de Azure (solo rutas explícitamente autorizadas del namespace). El namespace `authenticator` no se expone públicamente; los clientes consumen la fachada por comunicación interna o microfront. Razón: aislamiento de la plataforma de identidad. (Fuente: doc §2 Arquitectura propuesta y §4.5 RNF-003/RNF-004)",
+      "type": "arquitectura",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-009",
+      "text": "Fase 1 se limita a: microservicio fachada con enrutamiento, mecanismos de transformación/intercambio/emisión de tokens normalizados, registro centralizado de auditoría, APIs internas estandarizadas, revisiones y escaneos de vulnerabilidades, pruebas E2E y de rendimiento, y acompañamiento en producción. La habilitación de infraestructura en ARO y los despliegues por ambiente quedan a cargo de Monex. Razón: alcance declarado en §4.1, §4.2 y §4.7. (Fuente: doc §4.1 Resumen, §4.2 Actividades y §4.7 Fuera de alcance)",
+      "type": "alcance",
+      "at": "2026-09-12"
+    },
+    {
+      "id": "DEC-010",
+      "text": "La fase 1 de implementación de la arquitectura se ejecuta en cuatro etapas: (1) Habilitación de Infraestructura, Red y Seguridad en ARO, (2) Construcción del Núcleo Centralizador y Módulo Admin (`auth`, `entra-id-auth`, `wso2-auth`, `auth-admin-ui`), (3) Desarrollo e Integración del Componente Consumidor (`auth-consumer`), (4) Pruebas de Calidad, Validación de Sesiones y Salida a Producción. Razón: asegurar la continuidad operativa del clúster ARO y evitar interrupciones al negocio. (Fuente: doc §3.1 Diseño de alto nivel)",
+      "type": "alcance",
+      "at": "2026-09-12"
+    }
+  ],
+  "notes": [
+    {
+      "id": "NOTE-001",
+      "text": "Supuestos y dependencias operativas (§5.1): Monex proporcionará acceso oportuno a los ambientes de desarrollo y pruebas de ARO, Azure, Entra ID y WSO2 desde la Semana 1; los responsables de arquitectura, integración y seguridad de Monex participarán en las revisiones semanales y sesiones de validación."
+    },
+    {
+      "id": "NOTE-002",
+      "text": "Riesgo de conectividad Axtel (§5.1): posibles demoras en la apertura de puertos de red o reglas de firewall entre el clúster ARO y la red privada Axtel. Mitigación: validación prioritaria de conectividad durante los primeros tres días de la Fase 1."
+    },
+    {
+      "id": "NOTE-003",
+      "text": "Herramientas y accesos a proporcionar por Monex antes del inicio de la semana 1 (§5.2): cuentas con permisos de administración sobre el clúster ARO para crear el namespace `authenticator` y sus Secrets; permisos de lectura/configuración en la suscripción de Azure para las reglas del WAF App Gateway; accesos a los repositorios Git institucionales; credenciales de prueba y URIs de integración para Entra ID y WSO2; equipos con imagen corporativa o acceso remoto equivalente."
+    },
+    {
+      "id": "NOTE-004",
+      "text": "Cronograma (§4.6): periodo estimado de 6 semanas de trabajo continuo (la tabla de actividades cubre semanas 1, 2, 3, 4, 5 y 6-7), con fases de Desarrollo Fase 1 (fachada + enrutamiento, tokens, registro de auditoría, APIs internas) y UAT e Hypercare (escaneos y remediación, pruebas E2E/estrés/rendimiento, hypercare)."
+    },
+    {
+      "id": "NOTE-005",
+      "text": "Estrategia de despliegue multi-ambiente (§3.2): DEV apuntando a instancias de prueba de Entra ID y WSO2 Dev; UAT/QA con secretos y URIs de homologación para pruebas E2E con `auth-consumer`; PROD en ARO con múltiples réplicas de pods, conectividad endurecida vía Axtel y secretos en OpenShift Secrets / CyberArk."
+    },
+    {
+      "id": "NOTE-006",
+      "text": "Casos de uso piloto de integración (§3.1): namespaces clave `banca`, `fx`, `trader` y `fx-admin`, tomando como referencia el caso de uso del portal Ahorro Institucional (aplicación con login propio que consumirá las APIs de `auth-consumer`)."
+    },
+    {
+      "id": "NOTE-007",
+      "text": "Anexo A (§9): el diseño de §2 se basa en el mapa de componentes oficial `auth-app`, que separa el WAF Radware exterior, el WAF App Gateway en Azure, la estructura interna del clúster ARO con los namespaces `authenticator`, `banca`, `fx`, `trader`, `fx-admin`, el enlace privado Axtel y los componentes del centro de datos local (WSO2, Exalogic y OC3)."
+    },
+    {
+      "id": "NOTE-008",
+      "text": "El documento fuente no contiene historias de usuario ni escenarios con formato «Escenario n:»; el desglose funcional se expresa únicamente en las matrices RF/RNF de §4.4 y §4.5 y en los criterios de aceptación por entregable de §8. No se generan stories sin base documental (ver OQ-001)."
+    },
+    {
+      "id": "NOTE-009",
+      "text": "Aplicaciones legadas: la arquitectura queda preparada para que aplicaciones legadas basadas en WebLogic sobre infraestructura Exalogic u OC3 consuman el microservicio `auth` de manera centralizada, pero no se incluye modificación de código en esas aplicaciones (§2 y §4.7)."
+    }
+  ],
+  "agent_guidelines": [
+    "Always: leer los tres specs (product, architecture, modules) y las referencias de assets antes de escribir código; todo endpoint, mapper y regla debe poder rastrearse a un RF/RNF del project-spec.",
+    "Always: usar Spring Boot con las versiones fijadas en specs/architecture §2 y parametrizar toda configuración por ambiente (DEV, UAT/QA, PROD) según §3.2 del documento.",
+    "Always: resolver las credenciales, llaves y URIs sensibles desde OpenShift Secrets del namespace `authenticator`; nunca hardcodearlas ni entregarlas al aplicativo cliente (RNF-001).",
+    "Always: emitir y verificar tokens firmados (JWT) con validación de firma, vigencia y claims (RF-003, RF-004); nunca aceptar un token sin verificación criptográfica.",
+    "Always: registrar los eventos de autenticación en el registro centralizado de auditoría antes de responder al cliente (RF-005).",
+    "Always: mantener la abstracción de proveedores: el código de `auth-consumer` y de las apps cliente nunca debe hablar SAML/PKCS12/OIDC crudo contra Entra ID o WSO2 (RF-008).",
+    "Always: exponer únicamente rutas explícitamente autorizadas del namespace `authenticator` y mantener WSO2 y el namespace en aislamiento (RNF-002, RNF-003, RNF-004).",
+    "Ask first: cambiar el stack impuesto (Spring Boot/Java) o agregar dependencias nuevas no contempladas en el documento.",
+    "Ask first: modificar el modelo de la Base de Datos Interna de Aplicaciones o su motor, o agregar campos al catálogo de aplicaciones.",
+    "Ask first: habilitar rutas nuevas en el WAF App Gateway o en el WAF Radware, o cambiar reglas de exposición.",
+    "Ask first: ampliar el alcance de Fase 1 hacia lo enumerado en §4.7 Fuera de alcance (WSO2, CyberArk, directorios, MFA propio, etc.).",
+    "Never: versionar secretos, llaves privadas, contraseñas o cadenas de conexión en el repositorio, en los bundles de front o en logs.",
+    "Never: exponer el namespace `authenticator` ni la plataforma WSO2 a internet, ni por rutas no autorizadas del WAF.",
+    "Never: implementar pantallas propias de login o MFA para el flow de Entra ID, ni portales de acceso para usuarios finales fuera de `auth-consumer`.",
+    "Never: modificar el código de aplicaciones legadas alojadas en Exalogic u OC3.",
+    "Never: editar a mano `user_stories`, `traceability` ni `changes_index` en `project-spec.json` (se sincronizan solos)."
+  ],
+  "risks": [
+    "[derivado] Versiones del stack no fijadas en el documento — riesgo de incompatibilidades de sintaxis o librerías al implementar — mitigación: fijar y validar el stack [derivado] en specs/architecture §2 con OQ-002 antes de iniciar el desarrollo.",
+    "[derivado] Motor de la Base de Datos Interna no definido — bloquea el diseño del modelo relacional (actividad de Monex en §3.1) — mitigación: proponer PostgreSQL 16 [derivado] y cerrar OQ-003 antes del modelado.",
+    "[derivado] Discrepancia de identificadores en §8 («RF-12» inexistente) — riesgo de perder trazabilidad en la aceptación de entregables — mitigación: resolver OQ-001 y normalizar la numeración a 3 dígitos.",
+    "[derivado] «RF-06» y «RF-07» aparecen con numeración de 2 dígitos en §8 frente a «RF-006»/«RF-007» de §4.4 — riesgo de referencias rotas en criterios de aceptación — mitigación: usar siempre el id canónico de §4.4 en specs y stories.",
+    "Riesgo de conectividad Axtel (§5.1) — posible demora en apertura de puertos/firewall hacia WSO2 que detiene el flujo de clientes externos — mitigación: validación prioritaria de conectividad ARO–Axtel–WSO2 en los primeros tres días de Fase 1.",
+    "[derivado] Stack de frontend de `auth-consumer` y `auth-admin-ui` no definido — riesgo de retrabajo del microfront y de la pantalla de administración — mitigación: cerrar OQ-004 antes de iniciar la etapa 3 de §3.1.",
+    "[derivado] Destino y retención del registro de auditoría no definidos — riesgo de incumplir trazabilidad o de degradar el repositorio — mitigación: cerrar OQ-006 y adoptar la propuesta de retención SUG-003.",
+    "[derivado] Dependencia de Monex para habilitación de namespace, Secrets, reglas WAF y accesos (§3.1, §5.1, §5.2) — riesgo de bloqueo del cronograma de 6 semanas — mitigación: verificar accesos antes del inicio de la semana 1 y escalar cualquier retraso.",
+    "[derivado] Posible solapamiento entre la revalidación de sesión de `auth-consumer` (§3.1) y la «Administración Avanzada de Sesiones (SSO)» excluida (§4.7) — riesgo de construir funcionalidad fuera de alcance — mitigación: cerrar OQ-007 antes de iniciar la etapa 4 de §3.1."
+  ],
+  "modules": [
+    "M0 — Fundación (plataforma Spring Boot, configuración multi-ambiente, seguridad, contratos comunes)",
+    "M1 — auth (fachada/gestor y enrutamiento inteligente por application_id)",
+    "M2 — entra-id-auth (identidad interna: OIDC nativo, MFA de Microsoft, JWT)",
+    "M3 — wso2-auth (identidad externa: SAML 2.0, Client Credentials, PKCS12, OIDC vía Axtel)",
+    "M4 — token-service (normalización, intercambio, emisión y verificación de JWT)",
+    "M5 — audit (registro centralizado de eventos y transacciones de seguridad)",
+    "M6 — app-registry (Base de Datos Interna deAplicaciones: catálogo, llaves, secretos, URIs)",
+    "M7 — auth-admin-ui (pantalla de administración protegida con roles/claims de Entra ID)",
+    "M8 — auth-consumer (librería cliente + microfront de login desacoplado)"
+  ],
+  "tech_stack_detected": [
+    "Java",
+    "Spring Boot",
+    "Spring Security",
+    "OIDC",
+    "SAML 2.0",
+    "JWT",
+    "PKCS12",
+    "Azure Red Hat OpenShift (ARO)",
+    "Microsoft Entra ID",
+    "WSO2",
+    "Enlace privado Axtel",
+    "OpenShift Secrets",
+    "PostgreSQL [derivado]"
+  ],
+  "status": "draft",
+  "last_updated": "2026-09-12"
+}
