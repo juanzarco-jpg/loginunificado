@@ -1,0 +1,23 @@
+{
+  "id": "US-002",
+  "title": "Documentación OpenAPI 3 con Swagger UI en auth-service, habilitada solo para dev",
+  "description": "Como desarrollador backend del módulo Authenticator (Qualtop),\nquiero integrar `springdoc-openapi-starter-webmvc-ui` en `auth-service` con Swagger UI habilitada mediante una propiedad de configuración para desarrollo local (`dev`),\npara explorar y compartir el contrato REST de la fachada durante el desarrollo sin exponer documentación interactiva en `qa`/`prod` y sin debilitar la seguridad de los endpoints protegidos del servicio (Spring Boot 3.3.5, Java 21).",
+  "actor": "Desarrollador backend (Qualtop)",
+  "priority": "Medium",
+  "effort": "S",
+  "status": "done",
+  "acceptance_criteria": [
+    "AC-01 — La dependencia `springdoc-openapi-starter-webmvc-ui` queda declarada en `auth-service/pom.xml` con versión compatible con Spring Boot 3.3.5 (línea 2.6.x de springdoc), gestionada vía `dependencyManagement` del POM padre, y registrada en `specs/architecture` §2.1 mediante el delta del change que la implemente (una dependencia fuera de §2.1 exige delta, como se hizo con el repositorio de Shibboleth).",
+    "AC-02 — La habilitación es explícita y por ambiente: propiedad `monex.docs.swagger-ui.enabled` a `true` únicamente en `application-dev.yml`; el `application.yml` base y `application-qa.yml`/`application-prod.yml` no la habilitan. Con la bandera desactivada, `/swagger-ui/**` y `/v3/api-docs/**` no exponen contenido (404).",
+    "AC-03 — `SecurityConfig` permite explícitamente las rutas de documentación (`/swagger-ui/**`, `/swagger-ui.html`, `/v3/api-docs/**`) con `permitAll` solo mientras el recurso exista, sin debilitar lo demás: `/api/v1/internal/**` sigue exigiendo JWT y las reglas actuales de actuator no cambian.",
+    "AC-04 — El filtro de correlación se conserva: las peticiones a las rutas de documentación pasan por `RequestContextFilter` y la respuesta incluye `X-Correlation-Id`.",
+    "AC-05 — Cobertura de pruebas: al menos una prueba que con la bandera habilitada obtiene 200 y un documento OpenAPI 3.x en `/v3/api-docs`; una que sin la bandera obtiene 404; y una que confirma que `/api/v1/internal/**` sigue respondiendo 401 sin token. El umbral de JaCoCo (80% líneas / 70% ramas) no se relaja.",
+    "AC-06 — Build en verde: `./mvnw clean verify` (o su variante `-Pskip-it` sin Docker) termina `BUILD SUCCESS` con Spotless/Checkstyle en `validate`; `PackageBoundaryArchitectureTest` y `NoSecretsInRepositoryTest` pasan sin cambios que violen la regla de imports ni introduzcan secretos.",
+    "AC-07 — Documentación actualizada: `docs/configuration-contract.md` documenta `monex.docs.*` y `docs/runbook-local.md` indica cómo abrir Swagger UI en local (`SPRING_PROFILES_ACTIVE=dev ./mvnw -pl auth-service spring-boot:run` → `http://localhost:8080/swagger-ui/index.html`)."
+  ],
+  "linked_requirements": [
+    "RF-001"
+  ],
+  "notes": "Historia de tooling de desarrollo (no añade funcionalidad de producto); se enlaza a RF-001 porque documenta el contrato REST de la fachada que esa RF estandariza.\n\nDecisiones técnicas previstas: (1) springdoc 2.6.x es la línea compatible con Boot 3.3.x (2.7.x apunta a Boot 3.4); confirmar la versión exacta en el change. (2) La bandera de control vive bajo el contrato `monex.docs.*` y esta historia la cablea además a `springdoc.api-docs.enabled`/`springdoc.swagger-ui.enabled` para que el 404 en qa/prod sea real y no solo la falta de UI. (3) El `permitAll` de las rutas de documentación es estático en `SecurityConfig`; la no-exposición en ambientes productivos la garantiza la deshabilitación de los endpoints (la Route tampoco los expone fuera del clúster). (4) El change que implemente esta historia debe incluir delta de arquitectura para §2.1 (nueva dependencia).\n\nContexto de ejecución local (misma máquina del change CHG-20261211-001): el build requiere `JAVA_HOME=C:\\Program Files\\Java\\jdk-21` y las ITs con Docker usan `DOCKER_HOST=tcp://localhost:2375` (Docker Desktop 4.87 lo expone).\n\nAl terminar la implementación de esta historia: reportar qué archivos se crearon/modificaron y la URL local de Swagger UI.",
+  "created_at": "2026-12-14"
+}

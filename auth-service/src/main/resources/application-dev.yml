@@ -45,6 +45,16 @@ monex:
     jwk-set-uri: https://auth-dev.monex.internal/.well-known/jwks.json
     issuer: https://auth-dev.monex.internal
     clock-skew-seconds: 60
+  # Documentacion OpenAPI 3 habilitada solo en este perfil (US-002, RF-001).
+  docs:
+    swagger-ui:
+      enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
 
 logging:
   level:

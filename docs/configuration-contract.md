@@ -55,6 +55,20 @@ con mensaje explícito.
 `jwk-set-uri` (obligatorio), `issuer` (opcional: activa la validación de `iss`),
 `clock-skew-seconds` (default 60).
 
+## `monex.docs` (documentación OpenAPI 3 — US-002)
+
+| Propiedad | Base | `dev` | `qa` / `prod` |
+|---|---|---|---|
+| `monex.docs.swagger-ui.enabled` | `false` | `true` | heredan `false` de la base |
+| `springdoc.api-docs.enabled` | `false` | `true` | heredan `false` de la base |
+| `springdoc.swagger-ui.enabled` | `false` | `true` | heredan `false` de la base |
+
+La bandera de intención es `monex.docs.swagger-ui.enabled` (`DocsProperties`, default `false`); las claves
+`springdoc.*` reproducen la misma decisión para que el 404 en qa/prod sea real y no solo la ausencia de la
+interfaz. `SecurityConfig` permite `/swagger-ui/**`, `/swagger-ui.html` y `/v3/api-docs/**` con `permitAll`
+solo mientras el recurso exista; con las claves deshabilitadas ambas rutas responden 404 y las reglas de
+`/api/v1/internal/**` (JWT) y de actuator no cambian.
+
 ## Perfiles
 
 | Ambiente | IdP interno | IdP externo | http en redirects | Fuente de verdad |

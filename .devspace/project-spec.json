@@ -5,7 +5,7 @@
     "description": "Monex - Login Centralizado Único. Módulo Authenticator (microservicio fachada con enrutamiento inteligente) sobre Azure Red Hat OpenShift (ARO), con enrutamiento a Microsoft Entra ID (internos, MFA y JWT) y WSO2 vía enlace privado Axtel (externos).",
     "domain": "Autenticación centralizada de identidad"
   },
-  "summary": "Fase 1 del módulo Authenticator de Monex: microservicio fachada (`auth`) que enruta cada solicitud de autenticación según el `application_id` registrado en la Base de Datos Interna de Aplicaciones, hacia Microsoft Entra ID (colaboradores internos, redirección a pantallas nativas con MFA) o hacia WSO2 on-premise por enlace privado Axtel (clientes externos). Incluye normalización/intercambio/emisión de tokens, registro centralizado de eventos para auditoría, APIs internas estandarizadas, pantalla de administración (`auth-admin-ui`) protegida con roles/claims de Entra ID y el componente consumidor (`auth-consumer`) con microfront de login desacoplado o consumo directo por APIs.",
+  "summary": "Monex Login Centralizado Único (Fase 1) es una fachada de autenticación sobre ARO para enrutar solicitudes por application_id hacia Microsoft Entra ID (internos, con MFA nativo) o WSO2 on-premise vía Axtel (externos), normalizando y verificando tokens JWT, registrando auditoría centralizada y exponiendo APIs internas estandarizadas. El repo respalda una base Spring Boot 3.3.5 con Java 21, seguridad por Spring Security, persistencia PostgreSQL/Flyway, pruebas unitarias e integración, y manifiestos OpenShift para aislamiento del namespace. Persisten preguntas abiertas clave sobre stack exacto de front, retención/destino de auditoría y el motor definitivo de la base interna.",
   "requirements": {
     "functional": [
       {
@@ -92,32 +92,28 @@
   },
   "open_questions": [
     {
-      "id": "OQ-001",
-      "question": "§8 (Criterios de aceptación) cita «RF-12», que no existe en la matriz de §4.4 (solo RF-001..RF-008) y usa numeración de 2 dígitos («RF-01», «RF-02»). ¿RF-12 debe mapearse a RF-004 + RF-008 (emisión/intercambio de tokens y abstracción de proveedores), o es un requisito adicional no documentado?"
-    },
-    {
       "id": "OQ-002",
-      "question": "El documento no fija versiones exactas del stack (Spring Boot, Java, Spring Security, cliente OIDC). ¿Se autoriza el stack [derivado] propuesto en specs/architecture §2 (Spring Boot 3.3.x, Java 17 LTS, Spring Security 6.3.x) como base de Fase 1?"
+      "question": "El documento no fija versiones exactas del stack (Spring Boot, Java, Spring Security, cliente OIDC). ¿Se autoriza el stack propuesto en specs/architecture §2 como base de Fase 1?"
     },
     {
       "id": "OQ-003",
-      "question": "La «Base de Datos Interna de Aplicaciones» no tiene motor ni versión asignada en el documento y su modelo relacional se describe como actividad de Monex (§3.1). ¿Se adopta PostgreSQL 16 [derivado] como motor del namespace authenticator, o lo define Monex?"
+      "question": "La Base de Datos Interna de Aplicaciones no tiene motor ni versión asignada en el documento. ¿Se adopta PostgreSQL 16 como motor del namespace authenticator, o lo define Monex?"
     },
     {
       "id": "OQ-004",
-      "question": "El documento describe `auth-consumer` (microfront de login desacoplado) y `auth-admin-ui` (pantalla de administración) sin indicar framework de UI ni empaquetado. ¿Qué stack de frontend se autoriza para ambos artefactos?"
+      "question": "El documento describe auth-consumer y auth-admin-ui sin indicar framework de UI ni empaquetado. ¿Qué stack de frontend se autoriza para ambos artefactos?"
     },
     {
       "id": "OQ-005",
-      "question": "No hay tokens de identidad visual, tipografía ni grilla definidos para `auth-admin-ui` ni para el microfront de login. ¿Se adopta el design system corporativo Monex (a confirmar) o se autoriza una propuesta [derivado] documentada en specs/product §4?"
+      "question": "No hay tokens de identidad visual, tipografía ni grilla definidos para auth-admin-ui ni para el microfront de login. ¿Se adopta el design system corporativo Monex o se autoriza una propuesta documentada?"
     },
     {
       "id": "OQ-006",
-      "question": "El documento no especifica el destino ni el formato del registro centralizado de eventos (RF-005): ¿misma base de datos interna del namespace, base dedicada, o reenvío a un SIEM de Monex? ¿Y qué roles/claims de Entra ID habilitan el acceso a auth-admin-ui y la consulta de auditoría?"
+      "question": "El documento no especifica el destino ni el formato del registro centralizado de eventos (RF-005), ni qué roles/claims de Entra ID habilitan el acceso a auth-admin-ui y la consulta de auditoría."
     },
     {
       "id": "OQ-007",
-      "question": "§4.7 excluye «Administración Avanzada de Sesiones (SSO)» y la gestión de contraseñas, pero §2/§3.1 mencionan «validación de la lógica de revalidación de token/sesión en auth-consumer». ¿La revalidación de sesión por `auth-consumer` queda dentro de Fase 1 o es parte del módulo de administración de sesiones excluido?"
+      "question": "§4.7 excluye la administración avanzada de sesiones, pero §3.1 menciona revalidación de token/sesión en auth-consumer. ¿La revalidación de sesión queda dentro de Fase 1 o fuera de alcance?"
     }
   ],
   "decisions": [
@@ -239,54 +235,50 @@
     "Never: editar a mano `user_stories`, `traceability` ni `changes_index` en `project-spec.json` (se sincronizan solos)."
   ],
   "risks": [
-    "[derivado] Versiones del stack no fijadas en el documento — riesgo de incompatibilidades de sintaxis o librerías al implementar — mitigación: fijar y validar el stack [derivado] en specs/architecture §2 con OQ-002 antes de iniciar el desarrollo.",
-    "[derivado] Motor de la Base de Datos Interna no definido — bloquea el diseño del modelo relacional (actividad de Monex en §3.1) — mitigación: proponer PostgreSQL 16 [derivado] y cerrar OQ-003 antes del modelado.",
-    "[derivado] Discrepancia de identificadores en §8 («RF-12» inexistente) — riesgo de perder trazabilidad en la aceptación de entregables — mitigación: resolver OQ-001 y normalizar la numeración a 3 dígitos.",
-    "[derivado] «RF-06» y «RF-07» aparecen con numeración de 2 dígitos en §8 frente a «RF-006»/«RF-007» de §4.4 — riesgo de referencias rotas en criterios de aceptación — mitigación: usar siempre el id canónico de §4.4 en specs y stories.",
-    "Riesgo de conectividad Axtel (§5.1) — posible demora en apertura de puertos/firewall hacia WSO2 que detiene el flujo de clientes externos — mitigación: validación prioritaria de conectividad ARO–Axtel–WSO2 en los primeros tres días de Fase 1.",
-    "[derivado] Stack de frontend de `auth-consumer` y `auth-admin-ui` no definido — riesgo de retrabajo del microfront y de la pantalla de administración — mitigación: cerrar OQ-004 antes de iniciar la etapa 3 de §3.1.",
-    "[derivado] Destino y retención del registro de auditoría no definidos — riesgo de incumplir trazabilidad o de degradar el repositorio — mitigación: cerrar OQ-006 y adoptar la propuesta de retención SUG-003.",
-    "[derivado] Dependencia de Monex para habilitación de namespace, Secrets, reglas WAF y accesos (§3.1, §5.1, §5.2) — riesgo de bloqueo del cronograma de 6 semanas — mitigación: verificar accesos antes del inicio de la semana 1 y escalar cualquier retraso.",
-    "[derivado] Posible solapamiento entre la revalidación de sesión de `auth-consumer` (§3.1) y la «Administración Avanzada de Sesiones (SSO)» excluida (§4.7) — riesgo de construir funcionalidad fuera de alcance — mitigación: cerrar OQ-007 antes de iniciar la etapa 4 de §3.1."
+    "Desalineación entre las versiones del stack en el documento y las fijadas por la implementación, con riesgo de incompatibilidades.",
+    "Motor definitivo de la Base de Datos Interna no cerrado, lo que bloquea decisiones finales del modelo relacional y de despliegue.",
+    "Discrepancias de numeración de requisitos/casos de aceptación, con riesgo de trazabilidad rota en specs y stories.",
+    "Conectividad Axtel hacia WSO2 incierta o lenta, con posible bloqueo del flujo externo.",
+    "Stack de frontend de auth-admin-ui y auth-consumer aún no confirmado, con riesgo de retrabajo de UI y microfront.",
+    "Destino, formato y retención del registro de auditoría no definidos, con riesgo de incumplimiento y sobrecarga operativa.",
+    "Dependencia de Monex para habilitar namespace, Secrets, WAF y accesos, con riesgo de bloqueo del cronograma.",
+    "Posible alcance ambiguo sobre la revalidación de sesión en auth-consumer, con riesgo de implementar funcionalidad fuera de Fase 1.",
+    "Riesgo de exposición indebida del namespace authenticator o de WSO2 si se alteran rutas o políticas de red.",
+    "Riesgo de persistir secretos, credenciales o tokens en repositorio, bundles o logs si se relajan los controles actuales."
   ],
   "modules": [
-    "M0 — Fundación (plataforma Spring Boot, configuración multi-ambiente, seguridad, contratos comunes)",
-    "M1 — auth (fachada/gestor y enrutamiento inteligente por application_id)",
-    "M2 — entra-id-auth (identidad interna: OIDC nativo, MFA de Microsoft, JWT)",
-    "M3 — wso2-auth (identidad externa: SAML 2.0, Client Credentials, PKCS12, OIDC vía Axtel)",
+    "M0 — Fundación (plataforma Spring Boot, configuración multi-ambiente, seguridad y contratos comunes)",
+    "M1 — auth (fachada y enrutamiento por application_id)",
+    "M2 — entra-id-auth (identidad interna con OIDC nativo y MFA de Microsoft)",
+    "M3 — wso2-auth (identidad externa con SAML 2.0, Client Credentials, PKCS12 y OIDC)",
     "M4 — token-service (normalización, intercambio, emisión y verificación de JWT)",
-    "M5 — audit (registro centralizado de eventos y transacciones de seguridad)",
-    "M6 — app-registry (Base de Datos Interna deAplicaciones: catálogo, llaves, secretos, URIs)",
-    "M7 — auth-admin-ui (pantalla de administración protegida con roles/claims de Entra ID)",
-    "M8 — auth-consumer (librería cliente + microfront de login desacoplado)",
-    "M0 — Tipado global en `common/dto` (`AuthenticationChannel`): el canal de autenticación es compartido por routing, adaptadores y modelo canónico sin dependencias inversas entre `routing` y `token/model` (refuerza la regla de imports de specs/architecture 3.2).",
-    "M0 — `PlaceholderSecretResolver`: resolución de secretos por nombre de Secret contra `monex.secrets.mount-root`, por ruta absoluta montada (POSIX y Windows) o por variable `MONEX_SECRET_<NOMBRE>`; `require()` lanza `MissingSecretException` con nombre lógico y referencia. Nunca lee properties planas.",
-    "M0 — `EnvironmentProfileValidator`: arranque fail-fast si `SPRING_PROFILES_ACTIVE` falta o no es `dev|qa|prod`, y si un secreto de `monex.secrets.required` no resuelve.",
-    "M0 — Validadores compartidos con una sola implementación por regla: `ApplicationIdValidator`, `RedirectUriValidator` (allowlist por ambiente y http solo en DEV), `AudienceValidator`, `TokenTtlValidator` (60–3600 s), `SecretRefValidator`, `ClientIdValidator`.",
-    "M0 — Propiedades tipadas con validación JSR-380 para `monex.entra`, `monex.wso2`, `monex.registry`, `monex.token.signing`, `monex.audit`, `monex.secrets` y `monex.security` (JWKS del resource server parametrizado por ambiente).",
-    "M0 — Quality gate verificable: Spotless (formato Eclipse, línea 120) + Checkstyle (métodos ≤50 líneas, complejidad ciclomática ≤10, sin imports comodín ni sin usar, sin campos mutables públicos) en la fase `validate`; JaCoCo con umbral 80% de líneas / 70% de ramas en `verify`; OWASP dependency-check activable con `-Psecurity-scan` (falla con CVSS ≥ 7, supresiones documentadas y fechadas).",
-    "M0 — Pruebas sin red: test de arquitectura de frontera de paquetes, validación estructural de los manifiestos de ARO, prueba anti-secretos sobre los archivos de configuración y placeholders trazables por RF-001..RF-008 (etiquetados `placeholder`, excluidos de Failsafe).",
-    "M0 — Esquema base PostgreSQL en `database/` (esquemas `registry` y `audit`): `registry_application` con checks de canal/estado/TTL, historial versionado JSONB y `audit_event` indexado por tiempo, aplicación y desenlace. Motor definitivo pendiente en OQ-003."
+    "M5 — audit (registro centralizado de eventos de seguridad)",
+    "M6 — app-registry (catálogo y Base de Datos Interna de Aplicaciones)",
+    "M7 — auth-admin-ui (administración protegida por roles/claims de Entra ID)",
+    "M8 — auth-consumer (librería cliente y microfront de login desacoplado)",
+    "Validadores y contratos compartidos (ApplicationIdValidator, RedirectUriValidator, AudienceValidator, TokenTtlValidator, SecretRefValidator, ClientIdValidator, AuthenticationChannel)",
+    "PlaceholderSecretResolver y EnvironmentProfileValidator (resolución de secretos y validación de perfil)",
+    "Esquema PostgreSQL/Flyway en database/ (registry y audit)"
   ],
   "tech_stack_detected": [
     "Java 21 (LTS)",
-    "Spring Boot",
-    "Spring Security",
+    "Spring Boot 3.3.5",
+    "Spring Security 6.3.x",
+    "Spring Web MVC",
+    "Spring Data JPA",
     "OIDC",
     "SAML 2.0",
     "JWT",
     "PKCS12",
     "Azure Red Hat OpenShift (ARO)",
     "Microsoft Entra ID",
-    "WSO2",
+    "WSO2 on-premise",
     "Enlace privado Axtel",
     "OpenShift Secrets",
-    "PostgreSQL [derivado]",
-    "Java 21 LTS como plataforma de compilación y ejecución de la plantilla (toolchain y `maven.compiler.release=21` en el POM padre). El spec §2.1 fija 17.0.11: la desviación la ordena la historia (notes de US-001) y queda pendiente de cerrarse en OQ-002. Java 21 es LTS y compatible con Spring Boot 3.3.5.",
-    "Repositorio Maven de Shibboleth en el POM padre: OpenSAML (dependencia transitiva de Spring Security SAML2 Service Provider) no se publica en Maven Central, de modo que el build de un clon limpio no resuelve sin él."
+    "PostgreSQL"
   ],
-  "status": "draft",
-  "last_updated": "2026-12-14T18:57:56.855Z",
+  "status": "discovered",
+  "last_updated": "2026-12-14T21:00:54.653Z",
   "user_stories": [
     {
       "id": "US-001",
@@ -310,9 +302,20 @@
         "RNF-006"
       ],
       "created_at": "2026-09-12"
+    },
+    {
+      "id": "US-002",
+      "title": "Documentación OpenAPI 3 con Swagger UI en auth-service, habilitada solo para dev",
+      "status": "done",
+      "priority": "Medium",
+      "actor": "Desarrollador backend (Qualtop)",
+      "linked_requirements": [
+        "RF-001"
+      ],
+      "created_at": "2026-12-14"
     }
   ],
-  "active_change_id": "",
+  "active_change_id": "CHG-20261214-001",
   "changes_index": [
     {
       "id": "CHG-20261211-001",
@@ -324,24 +327,101 @@
       ],
       "created_at": "2026-12-11T16:15:17.502Z",
       "updated_at": "2026-12-14T18:57:56.838Z"
+    },
+    {
+      "id": "CHG-20261214-001",
+      "title": "Implementar US-002 - Documentación OpenAPI 3 con Swagger UI en auth-service, habilitada solo para dev",
+      "status": "verified",
+      "story_ids": [
+        "US-002"
+      ],
+      "created_at": "2026-12-14T19:09:46.246Z",
+      "updated_at": "2026-12-14T21:00:37.641Z"
     }
   ],
   "discovery": {
-    "assets_summary": "",
+    "assets_summary": "(no assets loaded)",
     "assets_index": []
   },
   "traceability": {
-    "active_change_id": "CHG-20261211-001",
-    "generated_at": "2026-12-14T17:37:03.138Z",
+    "active_change_id": "CHG-20261214-001",
+    "generated_at": "2026-12-14T21:00:37.627Z",
     "error_count": 0,
     "warning_count": 0,
     "code_ref_count": 9,
-    "doc_ref_count": 158,
-    "task_count": 14,
-    "test_count": 15,
+    "doc_ref_count": 152,
+    "task_count": 20,
+    "test_count": 21,
     "errors_preview": [],
     "warnings_preview": [],
     "tasks": [
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-001",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-005"
+        ]
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-002",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-002",
+          "SCN-003"
+        ]
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-003",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001",
+          "SCN-002",
+          "SCN-004"
+        ]
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-004",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001",
+          "SCN-002",
+          "SCN-003",
+          "SCN-004"
+        ]
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-005",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-006"
+        ]
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "task_id": "TASK-006",
+        "story_id": "US-002",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-005",
+          "SCN-006"
+        ]
+      },
       {
         "change_id": "CHG-20261211-001",
         "task_id": "TASK-001",
@@ -502,6 +582,54 @@
       }
     ],
     "tests": [
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-001",
+        "story_id": "US-002",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-002",
+        "story_id": "US-002",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-003",
+        "story_id": "US-002",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-004",
+        "story_id": "US-002",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-005",
+        "story_id": "US-002",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261214-001",
+        "scenario_id": "SCN-006",
+        "story_id": "US-002",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
       {
         "change_id": "CHG-20261211-001",
         "scenario_id": "SCN-001",

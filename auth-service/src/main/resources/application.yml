@@ -59,6 +59,19 @@ monex:
     signing:
       algorithm: RS256
       default-ttl-seconds: 900
+  # Documentacion OpenAPI 3 (US-002): deshabilitada por defecto. Solo el perfil dev la habilita
+  # explicitamente; qa y prod heredan este estado seguro de la base (RNF-003).
+  docs:
+    swagger-ui:
+      enabled: false
+
+# Documentacion OpenAPI 3 (US-002): las claves springdoc reflejan la decision de monex.docs
+# para que el 404 en qa/prod sea real y no solo la ausencia de la interfaz grafica.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 logging:
   level:

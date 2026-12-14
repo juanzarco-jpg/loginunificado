@@ -1,0 +1,11 @@
+{
+  "id": "CHG-20261214-001",
+  "title": "Implementar US-002 - Documentación OpenAPI 3 con Swagger UI en auth-service, habilitada solo para dev",
+  "status": "verified",
+  "created_at": "2026-12-14T19:09:46.246Z",
+  "updated_at": "2026-12-14T21:00:37.641Z",
+  "summary": "Integra springdoc-openapi-starter-webmvc-ui 2.6.0 en auth-service (dependencia gestionada en el POM padre y registrada en specs/architecture §2.1 vía delta), con Swagger UI habilitada solo en el perfil `dev` mediante `monex.docs.swagger-ui.enabled` cableada a `springdoc.api-docs.enabled`/`springdoc.swagger-ui.enabled` (base `application.yml` deshabilitada por defecto; qa/prod heredan → 404), `permitAll` de las rutas de documentación en SecurityConfig sin debilitar `/api/v1/internal/**` ni actuator, pruebas de la bandera habilitada/deshabilitada (IT con Testcontainers + test estructural YAML) y actualización de docs/configuration-contract.md y docs/runbook-local.md. No cambia el contrato REST, no añade endpoints de producto ni relaja JaCoCo.",
+  "story_ids": [
+    "US-002"
+  ]
+}

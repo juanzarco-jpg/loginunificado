@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "task_id": "TASK-001",
+      "title": "Declarar springdoc-openapi-starter-webmvc-ui 2.6.0 en el POM padre y auth-service",
+      "description": "En pom.xml (padre): propiedad springdoc.version=2.6.0 junto a las versiones de specs/architecture §2.1 y entrada en dependencyManagement (org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdoc.version}). En auth-service/pom.xml: dependencia sin versión junto a spring-boot-starter-web, con comentario de propósito (documentación OpenAPI 3 + Swagger UI, solo DEV, RF-001). Verificar resolución con ./mvnw -pl auth-service dependency:tree -Dincludes=org.springdoc. Nueva dependencia fuera del BOM de Boot: se registra en §2.1 mediante el delta del change (TASK-005).",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01"],
+      "test_refs": ["SCN-005"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace"]
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Configurar la bandera monex.docs y las claves springdoc por perfil",
+      "description": "En application.yml (base): monex.docs.swagger-ui.enabled=false, springdoc.api-docs.enabled=false, springdoc.swagger-ui.enabled=false (desactivado por defecto; qa/prod heredan). En application-dev.yml: las tres claves en true. En application-qa.yml y application-prod.yml: sin cambios. Crear auth-service/src/main/java/com/monex/auth/config/DocsProperties.java (@ConfigurationProperties(prefix=\"monex.docs\"), swagger-ui.enabled default false, estilo SecurityProperties; cubierto por @ConfigurationPropertiesScan de AuthApplication). No crea EnvironmentPostProcessor ni puente programático (D-02/D-03).",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-02"],
+      "test_refs": ["SCN-002", "SCN-003"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace", "write_file"]
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Permitir las rutas de documentación en SecurityConfig sin debilitar lo demás",
+      "description": "En auth-service/src/main/java/com/monex/auth/config/SecurityConfig.java: añadir .requestMatchers(\"/swagger-ui/**\", \"/swagger-ui.html\", \"/v3/api-docs/**\").permitAll() antes de las reglas actuales. No modificar: actuator (/actuator/health, /actuator/health/**, /actuator/info, /actuator/prometheus públicos), /api/v1/internal/** authenticated(), anyRequest authenticated(), resource server JWT, RequestContextFilter, csrf disabled ni STATELESS (D-04).",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-03", "AC-04"],
+      "test_refs": ["SCN-001", "SCN-002", "SCN-004"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace"]
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Pruebas: IT 200/404 de documentación, IT de ruta interna protegida y test estructural por perfil",
+      "description": "Crear auth-service/src/test/java/com/monex/auth/web/OpenApiDocumentationIT.java: (clase A, Testcontainers + perfil dev + secretos temporales + spring.flyway.locations=filesystem:../database, patrón ObservabilityEndpointsIT) GET /v3/api-docs → 200 con openapi 3.x; GET /swagger-ui/index.html → 200; GET /swagger-ui.html → redirige a /swagger-ui/index.html; X-Correlation-Id presente en api-docs; GET /api/v1/internal/ping sin token → 401. (clase B con properties que deshabilitan las tres claves) /v3/api-docs y /swagger-ui/index.html → 404. Crear auth-service/src/test/java/com/monex/auth/config/DocsConfigurationTest.java (unitario estructural con YamlPropertySourceLoader, patrón MultiEnvironmentConfigurationTest): base/qa/prod con las tres claves false; dev con las tres true; DocsProperties default false. Sin relajar JaCoCo (AC-05).",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-02", "AC-03", "AC-04", "AC-05"],
+      "test_refs": ["SCN-001", "SCN-002", "SCN-003", "SCN-004"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file", "read_file"]
+    },
+    {
+      "task_id": "TASK-005",
+      "title": "Actualizar docs y registrar el delta de arquitectura §2.1",
+      "description": "docs/configuration-contract.md: sección monex.docs con la tabla base/dev/qa/prod de las tres claves y nota de herencia en qa/prod. docs/runbook-local.md: subsección Swagger UI en local (SPRING_PROFILES_ACTIVE=dev ./mvnw -pl auth-service spring-boot:run → http://localhost:8080/swagger-ui/index.html; en qa/prod responde 404). Delta del change (.devspace/changes/CHG-20261214-001/specs/architecture/spec.md): fila en la tabla §2.1 — springdoc-openapi-starter-webmvc-ui | 2.6.0 | Documentación OpenAPI 3 + Swagger UI, habilitada solo en DEV (RF-001) — precedentes: repositorio Shibboleth y Testcontainers 1.21.4.",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01", "AC-07"],
+      "test_refs": ["SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace", "write_file"]
+    },
+    {
+      "task_id": "TASK-006",
+      "title": "Gate final: build en verde con guardianes y umbrales intactos",
+      "description": "Ejecutar ./mvnw clean verify completo (unitarias + IT con Docker + Spotless/Checkstyle en validate + JaCoCo 0.80/0.70). Confirmar: PackageBoundaryArchitectureTest y NoSecretsInRepositoryTest pasan SIN modificaciones; umbrales JaCoCo de auth-service/pom.xml sin relajar; springdoc 2.6.0 resuelto en dependency:tree; ./mvnw -Pskip-it clean verify verde sin Docker. Reportar archivos creados/modificados y la URL local de Swagger UI (pide la note de US-002).",
+      "story_id": "US-002",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-05", "AC-06", "AC-07"],
+      "test_refs": ["SCN-005", "SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace"]
+    }
+  ]
+}

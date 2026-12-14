@@ -52,6 +52,20 @@ export SPRING_PROFILES_ACTIVE=dev
 - Los secretos obligatorios del perfil (`monex.secrets.required`) deben existir como archivos en
   `monex.secrets.mount-root` o como variables `MONEX_SECRET_*`; si falta alguno, el arranque aborta.
 
+### Swagger UI (solo perfil dev)
+
+Con `SPRING_PROFILES_ACTIVE=dev` y el arranque de arriba:
+
+```bash
+./mvnw -pl auth-service spring-boot:run
+```
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Contrato OpenAPI 3: `http://localhost:8080/v3/api-docs`
+
+En `qa`/`prod` la documentación está deshabilitada (`monex.docs.swagger-ui.enabled=false`, heredado de la
+base) y ambas rutas responden 404; `/api/v1/internal/**` sigue exigiendo JWT.
+
 ## Estructura de pruebas
 
 | Tipo | Patrón | Ejecutor |

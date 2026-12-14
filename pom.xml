@@ -41,6 +41,10 @@
         <testcontainers.version>1.21.4</testcontainers.version>
         <wiremock.version>3.9.2</wiremock.version>
 
+        <!-- springdoc-openapi: fuera del BOM de Spring Boot; version registrada en specs/architecture 2.1
+             mediante el delta de arquitectura de CHG-20261214-001 (US-002, RF-001). -->
+        <springdoc.version>2.6.0</springdoc.version>
+
         <!-- Plugins de build (specs/architecture 7.1, derivados) -->
         <spotless-maven-plugin.version>2.43.0</spotless-maven-plugin.version>
         <maven-checkstyle-plugin.version>3.3.1</maven-checkstyle-plugin.version>
@@ -135,6 +139,11 @@
                 <groupId>org.wiremock</groupId>
                 <artifactId>wiremock-standalone</artifactId>
                 <version>${wiremock.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -28,6 +28,13 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Documentacion OpenAPI 3 + Swagger UI (RF-001): habilitada solo en el perfil dev mediante
+             monex.docs.swagger-ui.enabled y las claves springdoc.* (US-002). -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        </dependency>
+
         <!-- Seguridad: resource server OAuth2/JWT (RF-003) y cliente OIDC (RF-006) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -141,6 +148,19 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
 
+            <!-- Pruebas unitarias (Surefire). JDK 21: el self-attach del agente inline de Mockito
+                 (ByteBuddy) esta deshabilitado por defecto desde JDK 9 y el attach por proceso
+                 externo falla en esta maquina; se habilita el self-attach y se declara el uso
+                 dinamico de agentes en el fork de pruebas. @{argLine} preserva el javaagent de
+                 JaCoCo inyectado por prepare-agent. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading</argLine>
+                </configuration>
+            </plugin>
+
             <!-- Estilo: bloquea el build en fase validate (specs/architecture 7.1) -->
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
@@ -206,6 +226,7 @@
                 <configuration>
                     <skipITs>${skipITs}</skipITs>
                     <excludedGroups>placeholder</excludedGroups>
+                    <argLine>@{argLine} -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading</argLine>
                 </configuration>
             </plugin>
 

@@ -16,7 +16,7 @@ Cada módulo tiene **una responsabilidad única**. El orden es de implementació
 | **M1** | **`auth`** — Gestor / fachada | Recibir las solicitudes de autenticación de las apps cliente, resolver el canal por `application_id`, invocar al proveedor y devolver el token. | "Microservicio Gestor (auth)" | RF-001, RF-002, RF-006, RF-007, RF-008 |
 | **M2** | **`entra-id-auth`** — Identidad interna | Orquestar la autenticación de colaboradores internos con Microsoft Entra ID: OIDC nativo, redirección a las pantallas de Microsoft, MFA nativo. | "Módulo de Identidad Interna (entra-id-auth)" | RF-002, RF-006 |
 | **M3** | **`wso2-auth`** — Identidad externa | Orquestar la autenticación de clientes externos contra WSO2 on-premise por Axtel: SAML 2.0, Client Credentials, PKCS12, OIDC. | "Módulo de Identidad Externa (wso2-auth)" | RF-002, RF-007 |
-| **M4** | **`token-service`** | Normalizar, intercambiar, emitir y **verificar** tokens (JWT) firmados. | Mecanismos de "transformación, intercambio y emisión de tokens normalizados" (§4.2) | RF-003, RF-004 |
+| **M4** | **`token-service`** | Normalizar, intercambiar, emitir y verificar tokens (JWT) firmados. | Mecanismos de "transformación, intercambio y emisión de tokens normalizados" (§4.2) | RF-003, RF-004 |
 | **M5** | **`audit`** — Registro centralizado | Capturar y almacenar centralizadamente los eventos y transacciones de seguridad para trazabilidad y control. | "registro centralizado de eventos y transacciones de seguridad" (§4.2, §4.3-3) | RF-005 |
 | **M6** | **`app-registry`** — Base de Datos Interna de Aplicaciones | Administrar la matriz de aplicaciones autorizadas: `application_id`, llaves, secretos (referencias), URIs de retorno y canal de autenticación. | "Base de Datos Interna de Aplicaciones" | RF-001, RF-005, RNF-001 |
 | **M7** | **`auth-admin-ui`** — Administración | Pantalla para que operaciones registre y actualice los parámetros de las aplicaciones, protegida por roles/claims de Entra ID. | "Módulo de Administración UI (auth-admin-ui)" | RF-005, RF-008, RNF-003 |
@@ -49,10 +49,10 @@ Se distinguen dos familias de módulos que **no deben mezclarse**:
 
 Reglas de SoC aplicadas:
 
-1. **La lógica de decisión del enrutamiento vive en `routing/`** (M1), no en el controlador ni en los adaptadores de IdP.
-2. **La normalización de claims vive en `token/`** (M4), no duplicada en M2 ni en M3: ambos producen el modelo canónico y el servicio lo firma.
-3. **M7 y M8 no conocen el canal de autenticación**: la UI de administración muestra el canal como dato del catálogo, y el microfront no distingue Entra de WSO2 más allá de "redirección" vs. "captura de credenciales" (RF-008).
-4. **El microfront de login (M8) es lógica de presentación pura**: no valida tokens ni consulta el catálogo; delega en M1/M4.
+1. La lógica de decisión del enrutamiento vive en `routing/` (M1), no en el controlador ni en los adaptadores de IdP.
+2. La normalización de claims vive en `token/` (M4), no duplicada en M2 ni en M3: ambos producen el modelo canónico y el servicio lo firma.
+3. M7 y M8 no conocen el canal de autenticación: la UI de administración muestra el canal como dato del catálogo, y el microfront no distingue Entra de WSO2 más allá de "redirección" vs. "captura de credenciales".
+4. El microfront de login (M8) es lógica de presentación pura: no valida tokens ni consulta el catálogo; delega en M1/M4.
 
 ## 3. Módulo 0 — Fundación
 
@@ -62,13 +62,13 @@ Bloque base **obligatorio antes** de cualquier lógica de negocio. Define el tip
 
 | Elemento | Definición | Tipo |
 |---|---|---|
-| `RequestContext` | `record RequestContext(String applicationId, String correlationId, Instant receivedAt, String clientIp)` | Propagado por toda la cadena; único punto de correlación (RF-005). |
-| `AuthenticationChannel` | `enum { ENTRA_ID, WSO2 }` | Canal único por aplicación (RN-DR-002). |
-| `RoutingRule` | `record RoutingRule(String applicationId, AuthenticationChannel channel, List<String> redirectUris, Set<String> allowedAudiences, Duration tokenTtl, boolean active)` | Regla de enrutamiento (§12.1 de architecture). |
-| `CanonicalClaims` | `record CanonicalClaims(String subject, String displayName, String email, String upn, Set<String> roles, Set<String> amr, AuthenticationChannel channel, String applicationId)` | Claims normalizados (RF-004). |
+| `RequestContext` | `record RequestContext(String applicationId, String correlationId, Instant receivedAt, String clientIp)` | Propagado por toda la cadena; único punto de correlación. |
+| `AuthenticationChannel` | `enum { ENTRA_ID, WSO2 }` | Canal único por aplicación. |
+| `RoutingRule` | `record RoutingRule(String applicationId, AuthenticationChannel channel, List<String> redirectUris, Set<String> allowedAudiences, Duration tokenTtl, boolean active)` | Regla de enrutamiento. |
+| `CanonicalClaims` | `record CanonicalClaims(String subject, String displayName, String email, String upn, Set<String> roles, Set<String> amr, AuthenticationChannel channel, String applicationId)` | Claims normalizados. |
 | `IssuedToken` | `record IssuedToken(String token, Instant expiresAt, String jti)` | Token emitido y su metadato. |
-| `TokenIntrospection` | `record TokenIntrospection(boolean active, CanonicalClaims claims, Instant expiresAt, String errorCode)` | Resultado de verificación (RF-003). |
-| `AuditEvent` | `record AuditEvent(String correlationId, String applicationId, AuthenticationChannel channel, AuditOutcome outcome, String failureReason, String subjectRef, String clientIp, Long durationMs, Map<String,Object> metadata)` | Evento de auditoría (RF-005). |
+| `TokenIntrospection` | `record TokenIntrospection(boolean active, CanonicalClaims claims, Instant expiresAt, String errorCode)` | Resultado de verificación. |
+| `AuditEvent` | `record AuditEvent(String correlationId, String applicationId, AuthenticationChannel channel, AuditOutcome outcome, String failureReason, String subjectRef, String clientIp, Long durationMs, Map<String,Object> metadata)` | Evento de auditoría. |
 | `AuditOutcome` | `enum { SUCCESS, INVALID_CREDENTIALS, APP_NOT_REGISTERED, APP_INACTIVE, TOKEN_INVALID, PROVIDER_UNAVAILABLE, ACCESS_DENIED }` | Catálogo cerrado de desenlaces auditables. |
 | `ApiError` / `ErrorCode` | `enum` de códigos estables de §15.5 de architecture | Sobre de error uniforme. |
 
@@ -79,7 +79,7 @@ Bloque base **obligatorio antes** de cualquier lógica de negocio. Define el tip
 | `ApplicationIdValidator` | `^[a-z0-9][a-z0-9-]{2,63}$`; no vacío; case-insensitive → normalizado a minúsculas | M1 (entrada), M6 (persistencia) |
 | `RedirectUriValidator` | URI absoluta, esquema `https` (o `http` solo en DEV), host en la allowlist del ambiente, sin fragmento ni wildcard | M1, M6, M7 |
 | `AudienceValidator` | No vacío; cada audiencia con formato `urn:` o URI | M4, M6 |
-| `TokenTtlValidator` | 60 s ≤ TTL ≤ 3600 s `[derivado]` | M6 |
+| `TokenTtlValidator` | 60 s ≤ TTL ≤ 3600 s | M6 |
 | `SecretRefValidator` | Formato de referencia al secreto de OpenShift; nunca contiene el valor | M6 |
 | `ClientIdValidator` | No vacío, longitud ≤ 128, sin espacios | M6 |
 
@@ -89,7 +89,7 @@ Todas las validaciones son **compartidas** (una implementación, usada por M1, M
 
 | Conexión | Tecnología | Configuración | Requisito |
 |---|---|---|---|
-| Base de Datos Interna | PostgreSQL 16 `[derivado]` vía Spring Data JPA + Flyway | `monex.registry.datasource.*` (URL, usuario, `secretRef` de la contraseña) | OQ-003, DEC-005 |
+| Base de Datos Interna | PostgreSQL 16 vía Spring Data JPA + Flyway | `monex.registry.datasource.*` (URL, usuario, `secretRef` de la contraseña) | DEC-005 |
 | Secretos | OpenShift Secrets montados como archivos/secretos de entorno | `monex.secrets.*` | RNF-001, DEC-004 |
 | Microsoft Entra ID | Issuer, JWKS, endpoints Authorization/Token | `monex.entra.*` (tenant, client_id, `secretRef`) | RF-006 |
 | WSO2 (Axtel) | Endpoints SAML/OIDC, `serviceUser` de Axtel | `monex.wso2.*` (host, `secretRef`, timeouts) | RF-007, RNF-002 |
@@ -99,13 +99,11 @@ Todas las validaciones son **compartidas** (una implementación, usada por M1, M
 ### 3.4 Reglas de M0
 
 1. **Arranque fail-fast**: si falta un secreto obligatorio, el proceso no arranca con valores por defecto inseguros.
-2. **Parametrización por ambiente** (`dev`, `qa`, `prod`) con perfil explícito; DEV apunta a instancias de prueba de Entra ID y WSO2 Dev, UAT/QA a secretos y URIs de homologación, PROD a ARO con réplicas múltiples y secretos en OpenShift Secrets / CyberArk (§3.2 del documento).
+2. **Parametrización por ambiente** (`dev`, `qa`, `prod`) con perfil explícito; DEV apunta a instancias de prueba de Entra ID y WSO2 Dev, UAT/QA a secretos y URIs de homologación, PROD a ARO con réplicas múltiples y secretos en OpenShift Secrets / CyberArk.
 3. **Sin dependencias de dominio**: M0 no importa `routing/`, `token/model` ni `entra/`/`wso2/`.
 4. **Contrato de correlación** obligatorio en todas las capas: M0 provee `RequestContextFilter` que genera/valida `X-Correlation-Id`.
 
 ### 3.5 Piezas de M0 implementadas en la plantilla base (F0, US-001)
-
-> Implementado y verificado en el change `CHG-20261211-001` (F0 — Fundación). La lista fija qué quedó en la base y qué no.
 
 | Pieza | Ubicación | Nota |
 |---|---|---|
@@ -115,36 +113,30 @@ Todas las validaciones son **compartidas** (una implementación, usada por M1, M
 | Validadores compartidos | `common/validation` | Una sola implementación por regla: `ApplicationIdValidator`, `RedirectUriValidator` (allowlist por ambiente; `http` solo en DEV), `AudienceValidator`, `TokenTtlValidator` (60–3600 s), `SecretRefValidator`, `ClientIdValidator`. |
 | Propiedades tipadas | `config` | JSR-380 para `monex.entra`, `monex.wso2`, `monex.registry`, `monex.token.signing`, `monex.audit`, `monex.secrets` y `monex.security` (JWKS del resource server parametrizado por ambiente). |
 | Quality gate | build | Spotless (formato Eclipse, línea 120) + Checkstyle (métodos ≤ 50 líneas, complejidad ciclomática ≤ 10, sin imports comodín ni sin usar, sin campos mutables públicos) en `validate`; JaCoCo con umbral 80 % de líneas / 70 % de ramas en `verify`; OWASP dependency-check activable con `-Psecurity-scan` (falla con CVSS ≥ 7, supresiones documentadas y fechadas). |
-| Pruebas sin red | tests | Test de arquitectura de frontera de paquetes, validación estructural de los manifiestos de ARO, prueba anti-secretos sobre archivos de configuración y placeholders trazables por RF-001..RF-008 (etiquetados `placeholder`, excluidos de Failsafe). |
-| Esquema base | `database/` | Esquemas `registry` y `audit`: `registry_application` con checks de canal/estado/TTL, historial versionado JSONB y `audit_event` indexado por tiempo, aplicación y desenlace. Motor definitivo pendiente en OQ-003. |
+| Pruebas sin red | tests | Test de arquitectura de frontera de paquetes, validación estructural de los manifiestos de ARO, prueba anti-secretos sobre archivos de configuración y placeholders trazables por RF-001..RF-008. |
+| Esquema base | `database/` | Esquemas `registry` y `audit`: `registry_application` con checks de canal/estado/TTL, historial versionado JSONB y `audit_event` indexado por tiempo, aplicación y desenlace. Motor definitivo pendiente. |
 
-**Decisiones locales de F0** `[derivado]`, integradas en este spec desde el change `CHG-20261211-001`:
+**Decisiones locales de F0**:
 
-1. El motor PostgreSQL 16 de `specs/architecture` §10 se trata como derivado (OQ-003 abierto): el esquema entregado no fija el modelo definitivo.
-2. La auditoría en Fase 1 vive en el esquema `audit` de la misma base interna; el destino definitivo sigue en OQ-006 (retención 365 días como default configurable).
+1. El motor PostgreSQL 16 se trata como derivado: el esquema entregado no fija el modelo definitivo.
+2. La auditoría en Fase 1 vive en el esquema `audit` de la misma base interna; el destino definitivo sigue abierto.
 3. La fila de ejemplo del catálogo (`V2__seed_reference_application.sql`) es de DEV, idempotente y solo con `credential_secret_ref`.
-4. Los manifiestos de `deploy/` no se ejecutan desde el repositorio (DEC-009); la Route sin `host` y la NetworkPolicy con deny por defecto son la convención.
+4. Los manifiestos de `deploy/` no se ejecutan desde el repositorio; la Route sin `host` y la NetworkPolicy con deny por defecto son la convención.
 5. Los perfiles `qa`/`prod` no exponen URIs con credencial; en PROD varios valores llegan por ConfigMap/env de ARO con defaults fijados en el YAML.
 
 ## 4. Contratos de integración (firmas, tipos de entrada/salida)
 
 ### 4.1 Interfaz interna del proveedor de identidad (M1 ↔ M2/M3)
 
-La abstracción que materializa RF-008 dentro del backend:
-
 ```java
 public interface IdentityProvider {
 
-    /** Canal que este proveedor implementa. */
     AuthenticationChannel channel();
 
-    /** Inicia el flujo: para Entra ID devuelve la URL de redirección a las pantallas nativas; para WSO2, null. */
     AuthenticationChallenge initiate(AuthenticationRequest request, RequestContext context);
 
-    /** Consume la respuesta del IdP (code, assertion SAML o resultado de callback) y devuelve los claims canónicos. */
     CanonicalClaims complete(AuthenticationCallback callback, RequestContext context);
 
-    /** Autenticación directa con credenciales (flujo WSO2 / microfront). */
     CanonicalClaims authenticate(Credentials credentials, RequestContext context);
 }
 ```
@@ -155,7 +147,7 @@ public interface IdentityProvider {
 | `AuthenticationChallenge` | `kind` (`REDIRECT` \| `FORM` \| `NONE`), `redirectUrl`, `formAction`, `fields`, `expiresAt` | `REDIRECT` → Entra ID; `FORM` → WSO2. |
 | `AuthenticationCallback` | `code`, `state`, `idToken`, `samlResponse`, `error`, `errorDescription` | Transporta la respuesta cruda del IdP. |
 | `Credentials` | `username`, `password` | Solo para el flujo WSO2; nunca se persiste ni se loguea. |
-| `IdentityProviderException` | `providerErrorCode`, `retryable`, `httpStatus` | Base de los errores de M2/M3 (CB-07, CB-08). |
+| `IdentityProviderException` | `providerErrorCode`, `retryable`, `httpStatus` | Base de los errores de M2/M3. |
 
 ### 4.2 Contrato de tokens (M4)
 
@@ -171,8 +163,8 @@ public interface TokenService {
 
 ```java
 public interface AuditRecorder {
-    void record(AuditEvent event);                 // escritura con cola de reintento (CB-11)
-    List<AuditEvent> query(AuditQuery query);       // consulta para auth-admin-ui (RF-005)
+    void record(AuditEvent event);
+    List<AuditEvent> query(AuditQuery query);
 }
 ```
 
@@ -187,23 +179,21 @@ public interface ApplicationRegistry {
 }
 ```
 
-`ApplicationView` **nunca** expone el valor de un secreto: solo `credentialSecretRef`, `channel`, `redirectUris`, `allowedAudiences`, `tokenTtl`, `status`, `version`.
+`ApplicationView` nunca expone el valor de un secreto: solo `credentialSecretRef`, `channel`, `redirectUris`, `allowedAudiences`, `tokenTtl`, `status`, `version`.
 
 ### 4.5 Contrato HTTP de `auth-consumer` (M8)
-
-Contrato público y estable; ver §15.6 de `specs/architecture` para el detalle. Puntos clave:
 
 - `login(options)` → `AuthSession { accessToken, expiresAt, applicationId, authChannel, correlationId }`.
 - `logout(applicationId)` → revocación del `jti` (evento de auditoría).
 - `introspect(token, applicationId)` → `TokenIntrospection`.
-- `revalidateSession()` → **pendiente de OQ-007** (dentro o fuera del alcance de "administración avanzada de sesiones" excluida).
+- `revalidateSession()` → pendiente de confirmación.
 
 ### 4.6 Reglas de los contratos
 
-1. Los contratos se declaran **en el consumidor** (M1 define `IdentityProvider`; M0/M4/M5/M6 definen sus interfaces) y se implementan en el proveedor: evita dependencias inversas y permite sustituir un adaptador sin tocar a los demás.
+1. Los contratos se declaran en el consumidor y se implementan en el proveedor: evita dependencias inversas y permite sustituir un adaptador sin tocar a los demás.
 2. Ningún contrato expone secretos, tokens crudos del IdP ni claims específicos de un proveedor fuera de su módulo.
-3. Los contratos de M8 son los únicos que las apps cliente consumen: **es la frontera de la abstracción** (RF-008).
-4. Todo método de contrato que cruce proceso o red es idempotente por `correlation_id` cuando aplica (reintentos no duplican eventos de auditoría).
+3. Los contratos de M8 son los únicos que las apps cliente consumen: es la frontera de la abstracción.
+4. Todo método de contrato que cruce proceso o red es idempotente por `correlation_id` cuando aplica.
 
 ## 5. Detalle por módulo
 
@@ -211,10 +201,10 @@ Contrato público y estable; ver §15.6 de `specs/architecture` para el detalle.
 
 - **Responsabilidad**: configuración multi-ambiente, cadena de seguridad de plataforma, contratos y DTOs comunes, validadores compartidos, conexión a la base interna, resolución de secretos y propagación de correlación.
 - **Entradas**: variables de entorno / perfil de ambiente; OpenShift Secrets; peticiones HTTP entrantes.
-- **Salidas**: `RequestContext` normalizado, beans de configuración tipados, `ErrorCode` homogenous, beans de acceso a datos.
+- **Salidas**: `RequestContext` normalizado, beans de configuración tipados, `ErrorCode` homogéneo, beans de acceso a datos.
 - **Cubre**: RNF-001, RNF-005, RNF-006 (base), CB-01, CB-09, CB-11 (infraestructura de la cola).
-- **Depende de**: nada (es la base).
-- **Notas**: §3.3 de `specs/architecture`; el fallo de arranque por secreto ausente es un requisito de seguridad, no una convención.
+- **Depende de**: nada.
+- **Notas**: el fallo de arranque por secreto ausente es un requisito de seguridad, no una convención.
 
 ### M1 — `auth` (Gestor / fachada)
 
@@ -222,35 +212,35 @@ Contrato público y estable; ver §15.6 de `specs/architecture` para el detalle.
 - **Entradas**: `POST /api/v1/auth/{application_id}/login`, `GET /api/v1/auth/{application_id}/callback`, `POST /api/v1/auth/{application_id}/token`, `POST /api/v1/auth/introspect`, `POST /api/v1/auth/{application_id}/logout`; credenciales (solo flujo WSO2); `client_secret`/PKCS12 de la app cliente.
 - **Salidas**: token normalizado (JWT), redirecciones 302 a Entra ID, sobre de error uniforme, eventos de auditoría.
 - **Cubre**: RF-001, RF-002, RF-006, RF-007, RF-008; CB-01, CB-02, CB-05, CB-06, CB-07, CB-08, CB-10, CB-13.
-- **Depende de**: M0, M6 (catálogo), M2, M3 (vía `IdentityProvider`), M4, M5.
-- **Notas**: el enrutamiento es **determinista** por catálogo; no hay heurísticas ni failover entre proveedores. `ApplicationNotFound` y `ApplicationInactive` devuelven el mismo mensaje al cliente para no revelar la existencia del catálogo.
+- **Depende de**: M0, M6, M2, M3, M4, M5.
+- **Notas**: el enrutamiento es determinista por catálogo; no hay heurísticas ni failover entre proveedores.
 
 ### M2 — `entra-id-auth` (Identidad interna)
 
-- **Responsabilidad**: flujo OIDC nativo contra Microsoft Entra ID: generación de `state`/`nonce` con PKCE, redirección a las pantallas nativas de Microsoft, intercambio de `code`, verificación del `id_token` contra el JWKS del tenant, y mapeo de claims al modelo canónico. MFA **nunca** se implementa aquí: es el de Microsoft.
+- **Responsabilidad**: flujo OIDC nativo contra Microsoft Entra ID: generación de `state`/`nonce` con PKCE, redirección a las pantallas nativas de Microsoft, intercambio de `code`, verificación del `id_token` contra el JWKS del tenant, y mapeo de claims al modelo canónico. MFA nunca se implementa aquí.
 - **Entradas**: `AuthenticationRequest` con `redirectUri` autorizado; callback con `code` y `state`.
 - **Salidas**: `AuthenticationChallenge(kind=REDIRECT)`; `CanonicalClaims` con `amr` que refleja el MFA nativo; `IdentityProviderException` no reintentable en errores de credenciales.
 - **Cubre**: RF-002, RF-006; CB-04, CB-08.
-- **Depende de**: M0, M4 (normalización), M2 usa el `TokenService` solo para normalizar.
-- **Notas**: el `state`/`nonce` se persisten con TTL breve para validar el callback (reutilización de estado → rechazo). No se crean pantallas propias de login ni de MFA (§4.7).
+- **Depende de**: M0, M4.
+- **Notas**: el `state`/`nonce` se persisten con TTL breve para validar el callback; no se crean pantallas propias de login ni de MFA.
 
 ### M3 — `wso2-auth` (Identidad externa)
 
-- **Responsabilidad**: autenticación contra WSO2 on-premise por enlace privado Axtel: SAML 2.0 (SP con keystore PKCS12 por aplicación), Client Credentials, PKCS12 y OIDC; validación de la assertion (firma, `Destination`, `Audience`, condición temporal, `InResponseTo`) y de los tokens de WSO2.
+- **Responsabilidad**: autenticación contra WSO2 on-premise por enlace privado Axtel: SAML 2.0 (SP con keystore PKCS12 por aplicación), Client Credentials, PKCS12 y OIDC; validación de la assertion y de los tokens de WSO2.
 - **Entradas**: `Credentials` (del microfront) o `AuthenticationCallback` con `samlResponse`; credencial del cliente desde OpenShift Secrets.
 - **Salidas**: `AuthenticationChallenge(kind=FORM)` cuando aplica; `CanonicalClaims`; `IdentityProviderException` con `retryable=true` para timeouts de Axtel.
 - **Cubre**: RF-002, RF-007; CB-03, CB-07, CB-10.
 - **Depende de**: M0, M4.
-- **Notas**: todo el tráfico sale del clúster ARO por Axtel; WSO2 no se expone a internet (RNF-002). Timeout, reintento acotado y circuit breaker por destino. **No** se reconfigura WSO2 (§4.7).
+- **Notas**: todo el tráfico sale del clúster ARO por Axtel; WSO2 no se expone a internet. Timeout, reintento acotado y circuit breaker por destino.
 
 ### M4 — `token-service`
 
-- **Responsabilidad**: normalizar claims de Entra ID y WSO2 al modelo canónico; **emitir** el JWT firmado para la `application_id` (audience, TTL, `jti`, `kid`); **verificar** criptográficamente firma, vigencia, `iss`, `aud` y claims; mantener la clave de firma y su rotación.
+- **Responsabilidad**: normalizar claims de Entra ID y WSO2 al modelo canónico; emitir el JWT firmado para la `application_id`; verificar criptográficamente firma, vigencia, `iss`, `aud` y claims; mantener la clave de firma y su rotación.
 - **Entradas**: `CanonicalClaims` + `RoutingRule` (emisión); token recibido + `application_id` (verificación).
 - **Salidas**: `IssuedToken`; `TokenIntrospection`; `TokenValidationException` con código estable.
 - **Cubre**: RF-003, RF-004; CB-05, CB-10.
-- **Depende de**: M0, M6 (reglas de audiencia/TTL del catálogo).
-- **Notas**: algoritmo de firma **fijado por configuración** (nunca por el header del token); clave privada en OpenShift Secrets; publicación de JWKS propio para verificación por los clientes.
+- **Depende de**: M0, M6.
+- **Notas**: algoritmo de firma fijado por configuración; clave privada en OpenShift Secrets; publicación de JWKS propio para verificación por los clientes.
 
 ### M5 — `audit`
 
@@ -259,38 +249,36 @@ Contrato público y estable; ver §15.6 de `specs/architecture` para el detalle.
 - **Salidas**: filas en `audit_event`; `AuditEvent` en la consulta; métrica `audit_backlog_size`.
 - **Cubre**: RF-005; CB-01, CB-02, CB-05, CB-11, CB-12.
 - **Depende de**: M0.
-- **Notas**: escritura en `REQUIRES_NEW` para no revertir la transacción de negocio; sanitización obligatoria (sin contraseñas, tokens ni secretos); destino y retención por confirmar (OQ-006, SUG-003).
+- **Notas**: escritura en `REQUIRES_NEW` para no revertir la transacción de negocio; sanitización obligatoria; destino y retención por confirmar.
 
 ### M6 — `app-registry` (Base de Datos Interna de Aplicaciones)
 
-- **Responsabilidad**: única fuente de verdad de la matriz de aplicaciones autorizadas; CRUD del catálogo con validación; versionado del histórico; **referencias** a los secretos de OpenShift (nunca los valores).
-- **Entradas**: `ApplicationCommand` desde `auth-admin-ui` (autorizado); `applicationId` en cada autenticación.
+- **Responsabilidad**: única fuente de verdad de la matriz de aplicaciones autorizadas; CRUD del catálogo con validación; versionado del histórico; referencias a los secretos de OpenShift.
+- **Entradas**: `ApplicationCommand` desde `auth-admin-ui`; `applicationId` en cada autenticación.
 - **Salidas**: `ApplicationView` (sin valores de secreto); `RoutingRule` para M1; historial versionado.
 - **Cubre**: RF-001, RF-005, RF-008; RNF-001; CB-01, CB-02, CB-06, CB-10.
 - **Depende de**: M0.
-- **Notas**: `application_id` es la clave de enrutamiento; el canal es único e inmutable por versión del registro (cambiar de canal exige nueva versión y auditoría del cambio). Motor de base pendiente (OQ-003).
+- **Notas**: `application_id` es la clave de enrutamiento; el canal es único e inmutable por versión del registro.
 
 ### M7 — `auth-admin-ui`
 
 - **Responsabilidad**: interfaz de administración del catálogo: alta, edición, activación/desactivación y consulta de aplicaciones, y vista del registro de auditoría.
-- **Entradas**: sesión del operador autenticado con Entra ID (roles/claims); llamadas a las APIs de administración de M1/M6 y a la consulta de auditoría de M5.
+- **Entradas**: sesión del operador autenticado con Entra ID; llamadas a las APIs de administración de M1/M6 y a la consulta de auditoría de M5.
 - **Salidas**: peticiones REST autenticadas; acciones de administración auditadas.
 - **Cubre**: RF-005, RF-008; RN-DR-012; CB-12.
-- **Depende de**: M0 (contratos), M6, M5 (vía API de M1); **no** accede a la base de datos directamente.
-- **Notas**: acceso restringido por roles/claims de Entra ID; nunca muestra ni permite escribir el valor de un secreto (solo la referencia); tokens de design system de `specs/product` §4; no administra usuarios, grupos, roles corporativos, MFA ni directorios (§4.7).
+- **Depende de**: M0, M6, M5.
+- **Notas**: acceso restringido por roles/claims de Entra ID; nunca muestra ni permite escribir el valor de un secreto.
 
-### M8 — `auth-consumer` (librería + microfront)
+### M8 — `auth-consumer`
 
-- **Responsabilidad**: ofrecer a las apps cliente **una** interfaz y librería unificadas de autenticación, ocultando Entra ID/WSO2 y sus protocolos; para Entra ID gestionar la redirección transparente y recibir el token; para WSO2 ofrecer el microfront de login desacoplado desplegable en el namespace del cliente o el consumo directo por APIs REST.
+- **Responsabilidad**: ofrecer a las apps cliente una interfaz y librería unificadas de autenticación, ocultando Entra ID/WSO2 y sus protocolos; para Entra ID gestionar la redirección transparente y recibir el token; para WSO2 ofrecer el microfront de login desacoplado desplegable en el namespace del cliente o el consumo directo por APIs REST.
 - **Entradas**: opciones de login de la app cliente (`applicationId`, `redirectUri`, `scopes`); credenciales solo en el microfront WSO2; token almacenado en el navegador.
 - **Salidas**: `AuthSession` con `accessToken`, `expiresAt`, `applicationId`, `authChannel`, `correlationId`; redirección a Entra ID; error de login unificado.
 - **Cubre**: RF-008, RF-001; CB-03, CB-09.
-- **Depende de**: M1/M4 vía HTTP interno; **no** depende de Entra ID ni de WSO2 directamente.
-- **Notas**: el microfront se despliega **dentro del namespace de cada aplicativo cliente** (banca, fx, trader, fx-admin) y se comunica internamente con `auth` — evita exponer el namespace central a internet (RN-DR-010). No implementa MFA propio ni portales de usuario final. `revalidateSession()` pendiente de OQ-007.
+- **Depende de**: M1/M4 vía HTTP interno.
+- **Notas**: el microfront se despliega dentro del namespace de cada aplicativo cliente (banca, fx, trader, fx-admin) y se comunica internamente con `auth`. No implementa MFA propio ni portales de usuario final. `revalidateSession()` pendiente de confirmación.
 
 ## 6. Estrategia de implementación secuencial
-
-Orden por fases; **cada módulo depende solo de los anteriores**.
 
 | Fase | Etapa | Módulos | Prerrequisitos | Hito verificable |
 |---|---|---|---|---|
@@ -300,23 +288,23 @@ Orden por fases; **cada módulo depende solo de los anteriores**.
 | **F3** | Proveedores | **M2**, **M3** | M1, M4 | Flujo interno completo con redirección a Entra ID y MFA nativo; flujo externo completo contra WSO2 (simulado en QA, real en integración por Axtel); auditoría de ambos. |
 | **F4** | Auditoría | **M5** | M0 | Eventos persistidos con sanitización, cola de reintento (CB-11), consulta por aplicación/canal/resultado. |
 | **F5** | Administración | **M7** | M1, M6, M5 | Alta/edición de aplicaciones protegida por roles/claims de Entra ID; historial visible; auditoría de cada cambio. |
-| **F6** | Consumo e integración | **M8** | M1, M4 | Microfront de login desplegado en un namespace piloto; SDK publicado; integraciones piloto en `banca`, `fx`, `trader`, `fx-admin` (§3.1 etapa 3). |
-| **F7** | Calidad y salida | — (todos) | F0..F6 | Pruebas E2E internas y externas, pruebas de estrés y rendimiento, escaneo de vulnerabilidades y remediación, hypercare (§3.1 etapa 4, §4.2). |
+| **F6** | Consumo e integración | **M8** | M1, M4 | Microfront de login desplegado en un namespace piloto; SDK publicado; integraciones piloto en `banca`, `fx`, `trader`, `fx-admin`. |
+| **F7** | Calidad y salida | — | F0..F6 | Pruebas E2E internas y externas, pruebas de estrés y rendimiento, escaneo de vulnerabilidades y remediación, hypercare. |
 
 ### 6.1 Correspondencia con las etapas del documento
 
 | Etapa del documento (§3.1) | Fases de este plan | Responsable |
 |---|---|---|
-| Habilitación de Infraestructura, Red y Seguridad en ARO | Precede F0 (actividad de Monex — §4.7) | Monex |
+| Habilitación de Infraestructura, Red y Seguridad en ARO | Precede F0 | Monex |
 | Construcción del Núcleo Centralizador y Módulo Admin (`auth`, `entra-id-auth`, `wso2-auth`) | F0, F1, F2, F3, F5 | Qualtop |
 | Desarrollo e Integración del Componente Consumidor (`auth-consumer`) | F6 | Qualtop |
-| Pruebas de Calidad, Validación de Sesiones y Salida a Producción | F7 (+ validación de revalidación sujeta a OQ-007) | Qualtop |
+| Pruebas de Calidad, Validación de Sesiones y Salida a Producción | F7 | Qualtop |
 
 ### 6.2 Reglas de la secuencia
 
-1. **M0 precede a todo**: no se escribe lógica de enrutamiento, tokens ni UI antes de que existan contratos, validadores y configuración por ambiente.
-2. **M4 y M6 preceden a M1**: sin token normalizado ni catálogo no hay regla de enrutamiento; por eso se implementan antes que la fachada.
-3. **M1 precede a M2/M3**: la fachada define `IdentityProvider`; los adaptadores se integran después contra un contrato estable.
-4. **M5 se integra de forma transversal** pero su persistencia se cierra en F4 para no bloquear el arranque de F0..F3 con el destino de auditoría aún abierto (OQ-006).
-5. **M7 y M8 son los últimos** porque dependen de contratos estables de catálogo, token y auditoría.
-6. **Ninguna fase puede iniciar sin cerrar sus OQ**: F0 requiere OQ-002 y OQ-003; F5 y F4 requieren OQ-006; F6 requiere OQ-004; F7 requiere OQ-007.
+1. M0 precede a todo.
+2. M4 y M6 preceden a M1.
+3. M1 precede a M2/M3.
+4. M5 se integra de forma transversal, pero su persistencia se cierra en F4.
+5. M7 y M8 son los últimos porque dependen de contratos estables de catálogo, token y auditoría.
+6. Ninguna fase puede iniciar sin cerrar sus OQ asociados.

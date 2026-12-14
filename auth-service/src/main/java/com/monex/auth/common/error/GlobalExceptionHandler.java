@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Mapeo central de excepciones a respuestas HTTP (specs/architecture 15.5).
@@ -43,6 +44,14 @@ public class GlobalExceptionHandler {
         log.warn("validation_error corr={}", correlationId);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiErrorResponse.of(ErrorCode.VALIDATION_ERROR,
                 "La solicitud no cumple el contrato de la API.", correlationId));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Void> handleNoResourceFound(NoResourceFoundException exception) {
+        // Ruta inexistente (p. ej. documentacion OpenAPI deshabilitada en qa/prod, US-002): 404 real
+        // y sin sobre de error, nunca el 500 del catch-all (AC-02).
+        log.debug("no_resource corr={}", correlationId());
+        return ResponseEntity.notFound().build();
     }
 
     @ExceptionHandler(Exception.class)

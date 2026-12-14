@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "scenario_id": "SCN-001",
+      "title": "Con la bandera habilitada, /v3/api-docs sirve un documento OpenAPI 3 y Swagger UI responde 200",
+      "description": "IT full-boot (Testcontainers, perfil dev, secretos temporales, patrón ObservabilityEndpointsIT): GET /v3/api-docs responde 200 con body JSON cuyo campo openapi empieza por \"3.\"; GET /swagger-ui/index.html responde 200; GET /swagger-ui.html redirige a /swagger-ui/index.html; la respuesta de api-docs incluye la cabecera X-Correlation-Id.",
+      "story_id": "US-002",
+      "type": "integration",
+      "expected_result": "200 en api-docs con documento OpenAPI 3.x, 200 en Swagger UI, redirección correcta y correlación presente (AC-01, AC-02, AC-04).",
+      "acceptance_criteria_refs": ["US-002#1", "US-002#2", "US-002#4"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-002",
+      "title": "Con la bandera deshabilitada, /v3/api-docs y /swagger-ui/** responden 404",
+      "description": "IT full-boot con properties que fuerzan monex.docs.swagger-ui.enabled=false, springdoc.api-docs.enabled=false y springdoc.swagger-ui.enabled=false (estado heredado por qa/prod): GET /v3/api-docs → 404; GET /swagger-ui/index.html → 404. Simétrico del escenario habilitado; demuestra que el permitAll no crea rutas inexistentes.",
+      "story_id": "US-002",
+      "type": "integration",
+      "expected_result": "404 en ambas rutas con la documentación deshabilitada (AC-02).",
+      "acceptance_criteria_refs": ["US-002#2", "US-002#3"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-003",
+      "title": "Coherencia estructural de las claves de documentación en los cuatro YAML",
+      "description": "Test unitario estructural (YamlPropertySourceLoader, patrón MultiEnvironmentConfigurationTest): application.yml, application-qa.yml y application-prod.yml declaran monex.docs.swagger-ui.enabled, springdoc.api-docs.enabled y springdoc.swagger-ui.enabled en false (o los heredan de la base); application-dev.yml declara las tres en true. Además, DocsProperties expone swagger-ui.enabled con default false.",
+      "story_id": "US-002",
+      "type": "unit",
+      "expected_result": "Las tres claves coherentes por perfil: solo dev habilitado; base segura por defecto (AC-02, AC-07).",
+      "acceptance_criteria_refs": ["US-002#2", "US-002#7"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-004",
+      "title": "El permitAll de documentación no debilita /api/v1/internal/** ni actuator",
+      "description": "En el contexto IT con springdoc habilitado: GET /api/v1/internal/ping sin token → 401 (exigencia de JWT intacta); GET /actuator/health sin token → 200 (regla de actuator sin cambios). Verifica que las nuevas reglas se añadieron antes de las existentes sin modificarlas.",
+      "story_id": "US-002",
+      "type": "integration",
+      "expected_result": "401 en la ruta interna sin token y health UP; reglas de seguridad previas sin cambios (AC-03, AC-05).",
+      "acceptance_criteria_refs": ["US-002#3", "US-002#5"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-005",
+      "title": "Build en verde con quality gate completo y dependencia registrada",
+      "description": "./mvnw clean verify termina BUILD SUCCESS: Spotless/Checkstyle en validate sin violaciones; Failsafe ejecuta las IT (Docker); JaCoCo BUNDLE ≥ 0.80 líneas / ≥ 0.70 ramas (sin relajar); ./mvnw -Pskip-it clean verify verde sin Docker; ./mvnw -pl auth-service dependency:tree -Dincludes=org.springdoc muestra springdoc-openapi-starter-webmvc-ui:2.6.0; PackageBoundaryArchitectureTest y NoSecretsInRepositoryTest pasan sin modificaciones.",
+      "story_id": "US-002",
+      "type": "integration",
+      "expected_result": "BUILD SUCCESS en ambos modos, dependencia resuelta a 2.6.0 y guardianes en verde (AC-01, AC-05, AC-06).",
+      "acceptance_criteria_refs": ["US-002#1", "US-002#5", "US-002#6"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-006",
+      "title": "Documentación y delta de arquitectura actualizados",
+      "description": "Test unitario DocumentationContractTest (patrón DeployManifestsTest: lee los archivos del repositorio desde la raíz del módulo): docs/configuration-contract.md contiene la sección monex.docs con monex.docs.swagger-ui.enabled, springdoc.api-docs.enabled y springdoc.swagger-ui.enabled y la nota de herencia en qa/prod; docs/runbook-local.md indica SPRING_PROFILES_ACTIVE=dev ./mvnw -pl auth-service spring-boot:run → http://localhost:8080/swagger-ui/index.html, el contrato /v3/api-docs y la nota de 404 en qa/prod; el delta del change (.devspace/changes/CHG-20261214-001/specs/architecture/spec.md) registra springdoc-openapi-starter-webmvc-ui 2.6.0 en §2.1.",
+      "story_id": "US-002",
+      "type": "unit",
+      "expected_result": "Docs actualizadas y dependencia registrada en el delta §2.1 (AC-01, AC-07).",
+      "acceptance_criteria_refs": ["US-002#1", "US-002#7"],
+      "status": "passing"
+    }
+  ]
+}
