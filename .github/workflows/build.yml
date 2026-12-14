@@ -1,0 +1,62 @@
+name: build
+
+# Quality gate de la plantilla (AC-01, AC-14): compila, valida estilo, corre pruebas unitarias,
+# pruebas de integracion (con Docker) y empaqueta. El escaneo OWASP corre en su propio job
+# (NVD_API_KEY como secret del repositorio).
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build y pruebas (unitarias + integracion)
+        run: ./mvnw -B clean verify
+
+  build-sin-docker:
+    # Camino sin Docker: las IT se omiten con el perfil skip-it (SCN-001).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build sin pruebas de integracion
+        run: bash mvnw -B -Pskip-it clean verify
+
+  security-scan:
+    # Escaneo de dependencias (AC-14): falla con hallazgos CVSS >= 7 no suprimidos.
+    # Requiere el secret NVD_API_KEY ( https://nvd.nist.gov/developers/request-an-api-key ).
+    runs-on: ubuntu-latest
+    if: ${{ vars.OWASP_SCAN_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: OWASP dependency-check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: bash mvnw -B -Psecurity-scan -DskipTests verify

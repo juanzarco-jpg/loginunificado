@@ -1,0 +1,20 @@
+# Contexto de build de contenedor (specs/architecture 16): solo lo necesario para empaquetar.
+# El JAR se construye con ./mvnw y se copia; no se versiona (ver .gitignore).
+
+.git
+.devspace
+.idea
+.vscode
+*.iml
+README.md
+docs/
+assets/
+skill/
+.agent/
+.github/
+tests/
+deploy/
+database/
+config/
+auth-service/target/
+auth-service/src/test/

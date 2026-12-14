@@ -1,0 +1,55 @@
+# Perfil PROD: ARO con replicas multiples, conectividad endurecida por Axtel y secretos en
+# OpenShift Secrets (specs/architecture 4.2). Sin credenciales versionadas (RNF-001).
+# La exposicion la autoriza el WAF App Gateway; el namespace no se publica (RNF-003).
+
+monex:
+  entra:
+    tenant: ${MONEX_ENTRA_TENANT:monex-prod}
+    client-id: ${MONEX_ENTRA_CLIENT_ID:auth-facade-prod}
+    issuer: https://login.microsoftonline.com/monex-prod/v2.0
+    jwk-set-uri: https://login.microsoftonline.com/monex-prod/discovery/v2.0/keys
+    authorization-endpoint: https://login.microsoftonline.com/monex-prod/oauth2/v2.0/authorize
+    token-endpoint: https://login.microsoftonline.com/monex-prod/oauth2/v2.0/token
+    client-secret-ref: entra-client-secret-prod
+  wso2:
+    host: https://wso2.axtel.internal
+    saml-entity-id: urn:monex:auth:prod
+    saml-idp-sso-url: https://wso2.axtel.internal/saml2/jsp/SSOService
+    oidc-authorization-endpoint: https://wso2.axtel.internal/oauth2/v1.0/authorize
+    oidc-token-endpoint: https://wso2.axtel.internal/oauth2/v1.0/token
+    service-user: ${MONEX_WSO2_SERVICE_USER:auth-service-prod}
+    service-user-secret-ref: wso2-service-user-prod
+    connect-timeout-ms: 500
+    read-timeout-ms: 1500
+  registry:
+    datasource:
+      url: jdbc:postgresql://postgres-prod.authenticator.svc.cluster.local:5432/monex_auth
+      username: auth_service
+      password-secret-ref: registry-password-prod
+    allowed-redirect-hosts:
+      - prod.monex.internal
+      - banca.monex.internal
+      - fx.monex.internal
+      - trader.monex.internal
+    allow-http-redirects: false
+  token:
+    signing:
+      algorithm: RS256
+      key-id: ${MONEX_TOKEN_SIGNING_KID:auth-signing-prod}
+      issuer: https://auth.monex.internal
+      private-key-secret-ref: token-signing-key-prod
+      default-ttl-seconds: 900
+  secrets:
+    mount-root: /etc/monex/secrets
+    required:
+      token-signing-key: token-signing-key-prod
+      registry-password: registry-password-prod
+  security:
+    jwk-set-uri: https://auth.monex.internal/.well-known/jwks.json
+    issuer: https://auth.monex.internal
+    clock-skew-seconds: 30
+
+logging:
+  level:
+    root: WARN
+    com.monex.auth: INFO

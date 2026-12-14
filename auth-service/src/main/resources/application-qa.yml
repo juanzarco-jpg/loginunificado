@@ -1,0 +1,50 @@
+# Perfil QA/UAT: secretos y URIs de homologacion (specs/architecture 4.2).
+# Sin credenciales: solo referencias (RNF-001).
+
+monex:
+  entra:
+    tenant: monex-qa
+    client-id: auth-facade-qa
+    issuer: https://login.microsoftonline.com/monex-qa/v2.0
+    jwk-set-uri: https://login.microsoftonline.com/monex-qa/discovery/v2.0/keys
+    authorization-endpoint: https://login.microsoftonline.com/monex-qa/oauth2/v2.0/authorize
+    token-endpoint: https://login.microsoftonline.com/monex-qa/oauth2/v2.0/token
+    client-secret-ref: entra-client-secret-qa
+  wso2:
+    host: https://wso2-qa.axtel.internal
+    saml-entity-id: urn:monex:auth:qa
+    saml-idp-sso-url: https://wso2-qa.axtel.internal/saml2/jsp/SSOService
+    oidc-authorization-endpoint: https://wso2-qa.axtel.internal/oauth2/v1.0/authorize
+    oidc-token-endpoint: https://wso2-qa.axtel.internal/oauth2/v1.0/token
+    service-user: auth-service-qa
+    service-user-secret-ref: wso2-service-user-qa
+    connect-timeout-ms: 1000
+    read-timeout-ms: 3000
+  registry:
+    datasource:
+      url: jdbc:postgresql://postgres-qa.authenticator.svc.cluster.local:5432/monex_auth
+      username: auth_service
+      password-secret-ref: registry-password-qa
+    allowed-redirect-hosts:
+      - qa.monex.internal
+    allow-http-redirects: false
+  token:
+    signing:
+      algorithm: RS256
+      key-id: auth-signing-qa
+      issuer: https://auth-qa.monex.internal
+      private-key-secret-ref: token-signing-key-qa
+      default-ttl-seconds: 900
+  secrets:
+    mount-root: /etc/monex/secrets
+    required:
+      token-signing-key: token-signing-key-qa
+      registry-password: registry-password-qa
+  security:
+    jwk-set-uri: https://auth-qa.monex.internal/.well-known/jwks.json
+    issuer: https://auth-qa.monex.internal
+    clock-skew-seconds: 60
+
+logging:
+  level:
+    com.monex.auth: INFO

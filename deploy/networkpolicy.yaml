@@ -1,0 +1,86 @@
+# NetworkPolicy: aislamiento por defecto del namespace `authenticator` (RNF-003).
+# Politica de entrada: solo el WAF App Gateway y los namespaces de aplicaciones cliente alcanzan
+# los puertos declarados. Toda otra fuente queda denegada.
+
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: auth-service-deny-by-default
+  namespace: authenticator
+  labels:
+    app: auth-service
+spec:
+  podSelector:
+    matchLabels:
+      app: auth-service
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    # WAF App Gateway (frontend de Azure) y el plano de control de ARO.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: azure-app-gateway
+          podSelector:
+            matchLabels:
+              app: app-gateway-waf
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Aplicaciones cliente internas que consumen la fachada (b namespaces de negocio).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: banca
+        - namespaceSelector:
+            matchLabels:
+              name: fx
+        - namespaceSelector:
+            matchLabels:
+              name: trader
+        - namespaceSelector:
+            matchLabels:
+              name: fx-admin
+      ports:
+        - protocol: TCP
+          port: 8080
+    # Sondeo de observabilidad (Prometheus interno).
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    # Base de Datos Interna de Aplicaciones.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: data
+      ports:
+        - protocol: TCP
+          port: 5432
+    # Microsoft Entra ID (identidad interna) por salida HTTPS.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: egress-proxy
+      ports:
+        - protocol: TCP
+          port: 443
+    # WSO2 on-premise por el enlace privado Axtel.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: egress-axtel
+      ports:
+        - protocol: TCP
+          port: 443
+    # DNS del clúster.
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

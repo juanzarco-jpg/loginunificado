@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "task_id": "TASK-001",
+      "title": "Crear POM padre con BOM de Spring Boot 3.3.5 y Java 21",
+      "description": "Crear `pom.xml` en la raíz: packaging pom, parent `spring-boot-starter-parent:3.3.5`, properties `java.version=21` y `maven.compiler.release=21`, `dependencyManagement` con el BOM `spring-boot-dependencies:3.3.5` y las versiones explícitas de `specs/architecture` §2.1 (Flyway 10.10.0, PostgreSQL JDBC 42.7.4, Nimbus JOSE+JWT 9.37.3, Bouncy Castle 1.78.1, Resilience4j 2.2.0, Testcontainers 1.20.3, WireMock 3.9.2), y `pluginManagement` con spring-boot-maven-plugin, spotless, checkstyle, jacoco, failsafe y OWASP dependency-check. Toolchain Java 21 declarado. Sin dependencias fuera de la tabla §2.1.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-02", "AC-06", "AC-12"],
+      "test_refs": ["SCN-001", "SCN-014"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "write_file", "str_replace"]
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Añadir Maven Wrapper, .gitignore y .editorconfig",
+      "description": "Crear `mvnw`, `mvnw.cmd` y `.mvn/wrapper/maven-wrapper.properties` para que `./mvnw` funcione sin pasos manuales (§5). Crear `.gitignore` que excluya `target/`, `node_modules/`, `.env`, `*.pkcs12`, `*.pem`, `*.key` y archivos de credenciales. Crear `.editorconfig` (UTF-8, 2 espacios, línea 120) coherente con Spotless de §7.1.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01", "AC-08"],
+      "test_refs": ["SCN-001"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Crear módulo auth-service con POM y dependencias del stack §2.1",
+      "description": "Crear `auth-service/pom.xml` con los starters: web, security, oauth2-resource-server, oauth2-client, data-jpa, actuator, validation; más flyway-core, postgresql, nimbus-jose-jwt, spring-security-saml2-service-provider, bouncycastle (bcprov/bcpkix), resilience4j; y en test: spring-boot-starter-test, testcontainers-postgresql, wiremock. Sin dependencias fuera de `specs/architecture` §2.1 (Ask first si alguna resultara necessary).",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-03", "AC-06", "AC-12"],
+      "test_refs": ["SCN-001", "SCN-014"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Crear AuthApplication y la estructura de paquetes M0..M6",
+      "description": "Crear `auth-service/src/main/java/com/monex/auth/AuthApplication.java` (@SpringBootApplication) y los paquetes `config/`, `common/{dto,error,context,security,validation}/`, `routing/`, `entra/`, `wso2/`, `token/`, `audit/`, `registry/`, `web/`. Incluir los contratos de `specs/modules` §3.1 y §4 como records/enums/interfaces: RequestContext, AuthenticationChannel, RoutingRule, CanonicalClaims, IssuedToken, TokenIntrospection, AuditEvent, AuditOutcome, ErrorCode; interfaces IdentityProvider, TokenService, AuditRecorder, ApplicationRegistry. `entra/` y `wso2/` quedan vacíos detrás de IdentityProvider (sin dependencias inversas, §3.2 de architecture).",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-03", "AC-04"],
+      "test_refs": ["SCN-002", "SCN-013"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-005",
+      "title": "Configuración multi-ambiente por perfiles dev/qa/prod",
+      "description": "Crear `application.yml` (base común, sin secretos) y `application-dev.yml`, `application-qa.yml`, `application-prod.yml`. Diferenciar los ambientes: DEV apunta a instancias de prueba de Entra ID y WSO2 Dev; QA/UAT usa secretos y URIs de homologación; PROD apunta a ARO con réplicas múltiples, conectividad endurecida por Axtel y secretos en OpenShift Secrets. Ningún archivo versionado contiene credenciales reales, solo referencias.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-07", "AC-09", "AC-08"],
+      "test_refs": ["SCN-003", "SCN-004"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-006",
+      "title": "Propiedades tipadas, resolución de secretos y arranque fail-fast",
+      "description": "Crear `@ConfigurationProperties` para `monex.entra.*`, `monex.wso2.*`, `monex.registry.*`, `monex.token.signing.*`, `monex.audit.*`, `monex.secrets.*`, con validación JSR-380 y sin valores por defecto inseguros. Implementar `OpenShiftSecretsConfig`/`PlaceholderSecretResolver` (resolución por secretRef y por ruta de archivo montado; nunca desde properties planas) y `EnvironmentProfileValidator`, que aborta el arranque con mensaje explícito si falta `SPRING_PROFILES_ACTIVE` o si falta un secreto obligatorio (fail-fast, RNF-001, DEC-004).",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-07", "AC-08", "AC-09"],
+      "test_refs": ["SCN-003", "SCN-004", "SCN-005"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-007",
+      "title": "Spring Security con cadena de filtros y resource server",
+      "description": "Crear `SecurityConfig` con `SecurityFilterChain`: resource server JWT (issuer y jwk-set-uri parametrizados), `GET /actuator/health` e `/actuator/info` públicos, y una ruta protegida de prueba (`/api/v1/internal/ping`). Registrar `RequestContextFilter` (genera/valida X-Correlation-Id) en la cadena. Los flujos OIDC/SAML reales quedan para F3.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-05"],
+      "test_refs": ["SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-008",
+      "title": "Migración Flyway con el esquema base del catálogo y audit_event",
+      "description": "Crear `database/V1__baseline_schema.sql` con los esquemas `registry` y `audit` y las tablas `registry_application`, `registry_application_history` y `audit_event` de `specs/architecture` §10.1–§10.3, con sus índices. No se almacenan valores de secretos, solo `credential_secret_ref` (RNF-001). Opcional: `V2__seed_reference_application.sql` con una fila de ejemplo sin credenciales.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-10", "AC-12"],
+      "test_refs": ["SCN-007"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-009",
+      "title": "Configurar JPA validate, Flyway y entidad mínima del catálogo",
+      "description": "Configurar `spring.jpa.hibernate.ddl-auto=validate` y Flyway con `locations=filesystem:database` (el esquema nunca lo crea Hibernate, §10.4). Crear `ApplicationEntity`/`ApplicationRepository` mínimos mapeando `registry_application` para que `ddl-auto=validate` tenga contra qué validar. El modelo es `[derivado]` (OQ-003 abierto): no se amplía sin \"Ask first\".",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-10"],
+      "test_refs": ["SCN-007"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-010",
+      "title": "Manifiestos declarativos de ARO en deploy/",
+      "description": "Crear `deploy/deployment.yaml` (réplicas múltiples, readinessProbe/livenessProbe sobre /actuator/health/readiness|liveness, env desde secretKeyRef), `deploy/poddisruptionbudget.yaml`, `deploy/route.yaml` (sin host público; nota de que la exposición la autoriza el WAF App Gateway), `deploy/networkpolicy.yaml` (deny por defecto + allow interno) y `deploy/secret-refs.example.yaml` (solo referencias, sin valores). Añadir `deploy/verify-axtel-connectivity.sh` (CS-11). No ejecutar despliegues en DEV/QA/PROD.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-11", "AC-12"],
+      "test_refs": ["SCN-008", "SCN-014"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-011",
+      "title": "Configurar el quality gate del build (Spotless, Checkstyle, JaCoCo, escaneo de dependencias)",
+      "description": "Configurar Spotless (eclipse, import order com/org/java, sin wildcard, línea 120) y Checkstyle (métodos ≤ 50 líneas, ciclomático ≤ 10, sin campos mutables públicos) en fase `validate` para que bloqueen el build. Configurar Failsafe (`*IT`, tag integration), JaCoCo con umbrales 0.80 línea / 0.70 rama, y OWASP Dependency-Check con `failOnHigh` y supresión documentada con fecha (sin ignore global). Añadir el perfil `-Pskip-it` para omitir Testcontainers sin Docker.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01", "AC-14"],
+      "test_refs": ["SCN-001", "SCN-014"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file", "str_replace"]
+    },
+    {
+      "task_id": "TASK-012",
+      "title": "Escribir pruebas unitarias, de integración y placeholders por RF",
+      "description": "Crear pruebas unitarias JUnit 5 de los contratos y validadores (RequestContext, RoutingRule, ApplicationIdValidator, RedirectUriValidator); pruebas de integración con Testcontainers (PostgreSQL: aplicar migraciones y validar esquema) y WireMock (stubs de Entra ID/WSO2); test de arquitectura que verifica la regla de imports de `specs/architecture` §3.2 (entra/wso2 no referenciadas fuera de su módulo); y clases de test etiquetadas como placeholder para RF-001..RF-008 no implementados en F0 (CS-03), de modo que la cobertura de RF quede registrada sin fingir implementación.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-05", "AC-10", "AC-14", "AC-15"],
+      "test_refs": ["SCN-002", "SCN-003", "SCN-004", "SCN-005", "SCN-006", "SCN-007", "SCN-009", "SCN-010", "SCN-011", "SCN-012"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-013",
+      "title": "Documentar la plantilla en docs/",
+      "description": "Crear `docs/architecture.md` (estructura de la plantilla y frontera M0..M6), `docs/configuration-contract.md` (contrato `monex.*` por ambiente dev/qa/prod), `docs/secrets.md` (mecanismo de resolución desde OpenShift Secrets, referencias y prohibido de versionar valores) y `docs/runbook-local.md` (arranque local, `./mvnw clean verify`, pruebas, `-Pskip-it`). Crear además `tests/e2e/README.md` (alcance futuro F7: Playwright + k6) y los placeholders `auth-admin-ui/README.md` y `auth-consumer/README.md` declarando el stack pendiente de OQ-004.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-13", "AC-03"],
+      "test_refs": ["SCN-015"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-014",
+      "title": "Alinear el spec con Java 21 y registrar la desviación",
+      "description": "Actualizar `specs/architecture` §2.1 (Java 17.0.11 → 21.x LTS) y §16 (imagen base OpenJDK 17 → 21) para reflejar la desviación stack indicada en US-001, y anotar en `notes` de US-001 que la desviación quedó aplicada. OQ-002 NO se cierra unilateralmente: queda pendiente de que el equipo confirme la versión exacta de Java 21 y el motor de base (OQ-003). Actualizar `README.md` de la raíz con los comandos de arranque.",
+      "story_id": "US-001",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-02", "AC-15"],
+      "test_refs": ["SCN-014", "SCN-015"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["read_file", "str_replace", "write_file"]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+# Route interna del microservicio auth.
+# No se declara `host`: la exposicion publica la autoriza el WAF App Gateway de Monex (RNF-002, RNF-003).
+# El namespace `authenticator` no se publica a internet: solo el WAF alcanza esta Route.
+
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: auth-service
+  namespace: authenticator
+  labels:
+    app: auth-service
+  annotations:
+    description: "Ruta interna. La exposicion publica la autoriza el WAF App Gateway (Monex)."
+spec:
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  to:
+    kind: Service
+    name: auth-service
+    weight: 100
+  wildcardPolicy: None

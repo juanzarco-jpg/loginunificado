@@ -1,0 +1,68 @@
+# Configuracion base comun del modulo Authenticator (specs/architecture 4).
+# Nunca contiene secretos: solo referencias a OpenShift Secrets (RNF-001, DEC-004).
+
+spring:
+  application:
+    name: auth-service
+  profiles:
+    # El perfil se define por SPRING_PROFILES_ACTIVE; nunca se deduce por heuristica.
+    active: ${SPRING_PROFILES_ACTIVE:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # El esquema lo crea Flyway, nunca Hibernate (specs/architecture 10.4).
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: registry
+  flyway:
+    enabled: true
+    locations: filesystem:database
+    schemas: registry,audit
+    baseline-on-migrate: true
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+monex:
+  secrets:
+    mount-root: ${MONEX_SECRETS_MOUNT_ROOT:/etc/monex/secrets}
+    env-prefix: MONEX_SECRET_
+    default-mode: FILE
+  registry:
+    schema: registry
+    flyway-enabled: true
+  audit:
+    schema: audit
+    enabled: true
+    max-retries: 5
+    retention-days: 365
+  token:
+    signing:
+      algorithm: RS256
+      default-ttl-seconds: 900
+
+logging:
+  level:
+    root: INFO
+    com.monex.auth: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

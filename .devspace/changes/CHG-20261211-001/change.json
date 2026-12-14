@@ -1,0 +1,12 @@
+{
+  "id": "CHG-20261211-001",
+  "title": "plantilla",
+  "status": "verified",
+  "created_at": "2026-12-11T16:15:17.502Z",
+  "updated_at": "2026-12-14T17:37:03.144Z",
+  "applied_at": "2026-12-11T22:18:30.639Z",
+  "summary": "Inicializa la plantilla base del monorepo del módulo Authenticator (POM padre, módulo `auth-service` arrancable con Java 21 / Spring Boot 3.3.5 / Spring Security 6.3.4, Spring Security con resource server, configuración multi-ambiente `dev|qa|prod` fail-fast por secretos, esquema PostgreSQL con Flyway, manifiestos ARO en `deploy/`, quality gate `./mvnw clean verify` y documentación en `docs/`). Es la fase F0 (M0 — Fundación) de `specs/modules` §6, que desbloquea F1..F7. No incluye lógica de autenticación, integración real con Entra ID/WSO2, front (M7/M8) ni despliegues en ambientes.",
+  "story_ids": [
+    "US-001"
+  ]
+}

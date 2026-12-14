@@ -1,7 +1,2654 @@
 {
-  "stories": [],
-  "tasks": [],
-  "tests": [],
-  "code_refs": [],
-  "doc_refs": []
+  "active_change_id": "CHG-20261211-001",
+  "generated_at": "2026-12-14T17:37:03.138Z",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Inicializar la plantilla base del proyecto en Java 21 + Spring Boot + Spring Security (M0 — Fundación)",
+      "status": "done",
+      "task_ids": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014"
+      ],
+      "test_ids": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015"
+      ],
+      "task_done_count": 14,
+      "task_total": 14,
+      "test_passing_count": 15,
+      "test_total": 15
+    }
+  ],
+  "tasks": [
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-001",
+        "SCN-014"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-001"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-003",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-001",
+        "SCN-014"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-004",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-002",
+        "SCN-013"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-005",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-003",
+        "SCN-004"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-006",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-005"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-007",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-006"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-008",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-007"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-009",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-007"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-010",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-008",
+        "SCN-014"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-011",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-001",
+        "SCN-014"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-012",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-013",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-015"
+      ]
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "task_id": "TASK-014",
+      "story_id": "US-001",
+      "status": "done",
+      "done": true,
+      "test_refs": [
+        "SCN-014",
+        "SCN-015"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-001",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-002",
+      "story_id": "US-001",
+      "type": "unit",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-003",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-004",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-005",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-006",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-007",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-008",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-009",
+      "story_id": "US-001",
+      "type": "unit",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-010",
+      "story_id": "US-001",
+      "type": "unit",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-011",
+      "story_id": "US-001",
+      "type": "unit",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-012",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-013",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-014",
+      "story_id": "US-001",
+      "type": "integration",
+      "status": "passing",
+      "checked": true
+    },
+    {
+      "change_id": "CHG-20261211-001",
+      "scenario_id": "SCN-015",
+      "story_id": "US-001",
+      "type": "unit",
+      "status": "passing",
+      "checked": true
+    }
+  ],
+  "code_refs": [
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\web\\ObservabilityEndpointsIT.java",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\web\\InternalPingSecurityIT.java",
+      "matches": [
+        "SCN-006"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\entra\\EntraIdWireMockIT.java",
+      "matches": [
+        "SCN-011"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\NoSecretsInRepositoryTest.java",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\registry\\RegistrySchemaIT.java",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\deploy\\DeployManifestsTest.java",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\template\\TemplateRequirementsCoverageTest.java",
+      "matches": [
+        "SCN-011"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\config\\ConfigurationPropertiesValidationTest.java",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\auth-service\\src\\test\\java\\com\\monex\\auth\\config\\MultiEnvironmentConfigurationTest.java",
+      "matches": [
+        "SCN-004"
+      ]
+    }
+  ],
+  "doc_refs": [
+    {
+      "path": "\\.agent\\workflows\\qopa-implement.md",
+      "matches": [
+        "TASK-001",
+        "SCN-001",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\traceability\\index.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.github\\workflows\\build.yml",
+      "matches": [
+        "SCN-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\project-spec.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\stories\\US-001\\story.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\agent\\profiles.json",
+      "matches": [
+        "TASK-001",
+        "SCN-001",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\specs\\architecture\\spec.md",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\specs\\modules\\spec.md",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\change.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\tests.md",
+      "matches": [
+        "SCN-001",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\tests.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\tasks.md",
+      "matches": [
+        "TASK-001",
+        "SCN-001",
+        "SCN-002",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\tasks.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\session.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\plan.md",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\design.md",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\progress.md",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\proposal.md",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxnjxp0z-8zsb.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxnjx7om-lth9.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjl0xvs-6aqm.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjyzfc-5e3c.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjs0nv-smg3.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjrtb6-0zmr.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjrtaw-fpvw.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjp1f2-44d1.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjjoaqb-v5ku.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjg5dzx-n4w9.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjg5dzs-k55j.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjapmlt-ccqe.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjapcnm-fsft.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjapcne-m3m5.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjapcn5-roo0.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxjalgtr-bbn9.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9zp3o-ql3t.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9zdfj-gexr.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9z6r4-k91g.json",
+      "matches": [
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9z6qn-am4m.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9ys5w-fyw5.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9yix5-8gi6.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9v9l2-azue.json",
+      "matches": [
+        "SCN-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9v9kx-5oja.json",
+      "matches": [
+        "SCN-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9tj38-b4ta.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9srme-856u.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9qwuz-p1ul.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9qlg4-phvi.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9q7wm-9w89.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9q7wb-yv9u.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9pk2j-0ljr.json",
+      "matches": [
+        "SCN-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9o6x7-ypq3.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9la8r-pwnu.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9jetd-2hck.json",
+      "matches": [
+        "SCN-011"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9ius0-agaf.json",
+      "matches": [
+        "SCN-003",
+        "SCN-005"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9h5v1-0by9.json",
+      "matches": [
+        "SCN-011"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9h5uw-j4b3.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9h5uq-8cq2.json",
+      "matches": [
+        "SCN-003",
+        "SCN-005"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj9fmnd-ee9m.json",
+      "matches": [
+        "SCN-011"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8wm3a-zhim.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8vbes-ei27.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8t18u-3qj6.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8svgd-ref6.json",
+      "matches": [
+        "SCN-004"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8rm69-hue5.json",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8rm66-qe7p.json",
+      "matches": [
+        "SCN-004"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8k561-w4eq.json",
+      "matches": [
+        "SCN-004"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8k55v-ixiq.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8jzik-55be.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8jvxq-m4tq.json",
+      "matches": [
+        "SCN-008"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8joz3-8w43.json",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8jhhm-az87.json",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8if8d-xysl.json",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj8goxz-wnkg.json",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7gbwg-j5gt.json",
+      "matches": [
+        "SCN-006"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7fv3z-2vnd.json",
+      "matches": [
+        "SCN-006"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7e7sr-hp12.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7e0ic-ijvw.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7fkhm-en8o.json",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7fnr4-gzax.json",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\chat\\snapshots\\mxj7fqc2-c009.json",
+      "matches": [
+        "SCN-010"
+      ]
+    },
+    {
+      "path": "\\.devspace\\changes\\CHG-20261211-001\\specs\\architecture\\spec.md",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\snapshots\\mxj6vsag-afl6.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\snapshots\\mxj6vcxs-0hbh.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\snapshots\\mxj6ux5f-nwby.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\snapshots\\mxj6ulez-g6ml.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\snapshots\\mxj6thsa-ifdx.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\triage\\session.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27584c83a745088096eb2.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-008",
+        "TASK-009",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27581c819768b9c87328b.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27581bcc8733681e4afba.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-008",
+        "SCN-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a2757dadd2739c95a444df.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a2757ac40b73d7b1dfece2.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27577d77a7679a550ba42.txt",
+      "matches": [
+        "TASK-009",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27577c9d575e7a0636ff3.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27577c994734291e40be3.txt",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\call_01a27577c944731c8c9d1735.txt",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\session.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\38e63d75-12f1-4c8d-9b72-b20b8ad86d91\\session.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\session.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\9b6d51f5-6fc0-4108-8f2f-33444d626b93\\session.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a2670674fc75868f87256f.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a26706517f747d94634b8a.txt",
+      "matches": [
+        "TASK-001",
+        "SCN-001",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a2670641e374f6bd5bcd40.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267063889755a9be43e28.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267062fe47610b928b124.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a26708a9dc74c4ae749103.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267088d1a746b837679f3.txt",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267087d8d714f80d726b8.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267086eda73e396a03921.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267080ac874fd98f88fc6.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a2670922d377c08f07b6aa.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a267093333701fafa63977.txt",
+      "matches": [
+        "TASK-001",
+        "SCN-001",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\777f03d4-1675-469d-a4b1-86d838e55791\\call_01a26709a2b47492a3b8e141.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\38e63d75-12f1-4c8d-9b72-b20b8ad86d91\\snapshots\\mxj6h06w-nk8x.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\38e63d75-12f1-4c8d-9b72-b20b8ad86d91\\snapshots\\mxj6gy4x-3a64.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxniutu6-r4jy.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxniuttt-stvo.json",
+      "matches": [
+        "SCN-007"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_0aaabf9088b64581a66c7020.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_0b370222dbe64bfcbb0000c1.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjiht8x-fsg9.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjihmgu-4mem.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjilkg0-si1g.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjijkal-16ys.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjilu8l-t9u6.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjim9d4-o36w.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjrblq-ptuz.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjqg00-xdfw.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjq3hx-50cw.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-011",
+        "SCN-013",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjpjmx-1cuy.json",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjo67b-fuhf.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjftvx-a0zm.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjfopp-rsjt.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjfcf0-vrcb.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\8968ad8c-96d7-4d54-9813-d7a27054cbbd\\snapshots\\mxnjd6vo-j031.json",
+      "matches": [
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjinors-9wib.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjing3l-g43a.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjinamq-ao7z.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjin7br-ghuh.json",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjimsog-c0m2.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\sessions\\777f03d4-1675-469d-a4b1-86d838e55791\\snapshots\\mxjimdaq-0rur.json",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_660cd37aa40e4b80bf635df9.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_5e5b953f256f4715bbc52dcc.txt",
+      "matches": [
+        "TASK-002",
+        "TASK-003",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-007",
+        "SCN-013",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_542d52b32ee84279baa0472a.txt",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-013",
+        "SCN-014",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_422bc99430e541e6903760e1.txt",
+      "matches": [
+        "SCN-002",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_2fcc9427c64941a68b977f9b.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_838681b79f44f1ca69276aec.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_9fa392572b8e461b9881901d.txt",
+      "matches": [
+        "SCN-006",
+        "SCN-007",
+        "SCN-011",
+        "SCN-013"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_7082f5eaae344a8982139ad2.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_9ce1da6d890a416cb91fad6f.txt",
+      "matches": [
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_6f39f98caa114280a174abf5.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_6alWSwdAKZUhzo0Uk8N0YuI7.txt",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_bb43c375f9544721b9977f1e.txt",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_adb74869e5ad48f4a30704ac.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_c57fc49703644a00b1d1ea9b.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\conversacion-previa-1797011169083.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_iripWv8YAsYHE9BznoeBrE96.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_d90a5d24dcfd48b5a505bd85.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-005",
+        "TASK-006",
+        "TASK-007",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_d3962d12336546b5829873ff.txt",
+      "matches": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-007",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011",
+        "SCN-012",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_czsOUoIpY4b3RCRmDcTp3Dj6.txt",
+      "matches": [
+        "US-001"
+      ]
+    },
+    {
+      "path": "\\.devspace\\state\\recortes\\09be0f89-9242-464f-85dd-8ac0bd3fa3a2\\call_C5dPgzpVdxslBTYVR20HSarF.txt",
+      "matches": [
+        "TASK-001",
+        "TASK-004",
+        "TASK-008",
+        "TASK-009",
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-013",
+        "TASK-014",
+        "US-001"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": []
 }

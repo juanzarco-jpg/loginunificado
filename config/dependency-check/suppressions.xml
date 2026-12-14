@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.xsd">
+    <!-- Supresiones documentadas del escaneo de dependencias (AC-14).
+         Fecha de revision: 2026-12-11.
+         Regla: suprimir un hallazgo solo con justificacion explicita y fecha; nunca de forma global. -->
+    <suppress>
+        <notes>Sin hallazgos suprimidos en la linea base de Fase 1. El archivo se conserva para dejar
+            constancia de la politica de supresion y su periodicidad de revision.</notes>
+        <packageUrl regex="^com\.monex:.*$"/>
+        <cve regex="^$"/>
+    </suppress>
+</suppressions>

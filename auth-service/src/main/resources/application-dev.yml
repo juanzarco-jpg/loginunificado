@@ -1,0 +1,51 @@
+# Perfil DEV: instancias de prueba de Entra ID y WSO2 Dev (specs/architecture 4.2).
+# Sin credenciales: solo referencias a secretos y URIs de prueba sin credencial (RNF-001).
+
+monex:
+  entra:
+    tenant: monex-dev
+    client-id: auth-facade-dev
+    issuer: https://login.microsoftonline.com/monex-dev/v2.0
+    jwk-set-uri: https://login.microsoftonline.com/monex-dev/discovery/v2.0/keys
+    authorization-endpoint: https://login.microsoftonline.com/monex-dev/oauth2/v2.0/authorize
+    token-endpoint: https://login.microsoftonline.com/monex-dev/oauth2/v2.0/token
+    client-secret-ref: entra-client-secret-dev
+  wso2:
+    host: https://wso2-dev.axtel.internal
+    saml-entity-id: urn:monex:auth:dev
+    saml-idp-sso-url: https://wso2-dev.axtel.internal/saml2/jsp/SSOService
+    oidc-authorization-endpoint: https://wso2-dev.axtel.internal/oauth2/v1.0/authorize
+    oidc-token-endpoint: https://wso2-dev.axtel.internal/oauth2/v1.0/token
+    service-user: auth-service-dev
+    service-user-secret-ref: wso2-service-user-dev
+    connect-timeout-ms: 1000
+    read-timeout-ms: 3000
+  registry:
+    datasource:
+      url: jdbc:postgresql://postgres-dev.authenticator.svc.cluster.local:5432/monex_auth
+      username: auth_service
+      password-secret-ref: registry-password-dev
+    allowed-redirect-hosts:
+      - localhost
+      - 127.0.0.1
+    allow-http-redirects: true
+  token:
+    signing:
+      algorithm: RS256
+      key-id: auth-signing-dev
+      issuer: https://auth-dev.monex.internal
+      private-key-secret-ref: token-signing-key-dev
+      default-ttl-seconds: 900
+  secrets:
+    mount-root: /etc/monex/secrets
+    required:
+      token-signing-key: token-signing-key-dev
+      registry-password: registry-password-dev
+  security:
+    jwk-set-uri: https://auth-dev.monex.internal/.well-known/jwks.json
+    issuer: https://auth-dev.monex.internal
+    clock-skew-seconds: 60
+
+logging:
+  level:
+    com.monex.auth: DEBUG

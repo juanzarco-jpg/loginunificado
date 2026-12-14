@@ -30,7 +30,7 @@ Fuente: `assets/Propuesta Monex Login Centralizado - Version Equipo (1).pdf`. De
 
 | Componente | Versión exacta `[derivado]` | Justificación / nota |
 |---|---|---|
-| Java (OpenJDK) | **17.0.11** (LTS) | Spring Boot 3.x requiere Java 17+; LTS con soporte institucional. |
+| Java (OpenJDK) | **21.x** (LTS) | Spring Boot 3.x requiere Java 17+; Java 21 es LTS y compatible con Spring Boot 3.3.5. **Desviación** respecto de la versión 17.0.11 originalmente propuesta: la ordena la historia US-001 (F0) y la implementación de la plantilla base; la versión exacta queda por confirmar en OQ-002. |
 | Spring Boot | **3.3.5** | Base del microservicio fachada y de los módulos de identidad (DEC-007). |
 | Spring Framework | **6.1.14** (transitivo de Boot 3.3.5) | Inyectado por el BOM de Spring Boot; no se fija aparte. |
 | Spring Security | **6.3.4** (transitivo de Boot 3.3.5) | OAuth2 Resource Server (validación JWT), SAML2 Service Provider (WSO2), WebSecurity. |
@@ -45,7 +45,7 @@ Fuente: `assets/Propuesta Monex Login Centralizado - Version Equipo (1).pdf`. De
 | Micrometer / Actuator | **1.13.6** (transitivo) | Métricas y health checks (RNF-006, §11 Observabilidad). |
 | Logback | **1.5.11** (transitivo) | Logging estructurado de eventos de auditoría; sin secretos en logs. |
 | JUnit 5 | **5.10.3** (transitivo de `spring-boot-starter-test`) | Pruebas unitarias y de integración. |
-| Testcontainers | **1.20.3** `[derivado]` | PostgreSQL efímero para pruebas de integración del catálogo y de auditoría. |
+| Testcontainers | **1.21.4** `[derivado]` | PostgreSQL efímero para pruebas de integración del catálogo y de auditoría. Actualizado desde 1.20.3 en el change CHG-20261211-001: el cliente Java embebido de 1.20.3 no negocia con motores Docker 29.x. |
 | WireMock | **3.9.2** `[derivado]` | Simulación de Entra ID y WSO2 en pruebas (SAML/OIDC/HTTP). |
 
 ### 2.2 Frontend (`auth-admin-ui`, `auth-consumer`)
@@ -71,7 +71,9 @@ Fuente: `assets/Propuesta Monex Login Centralizado - Version Equipo (1).pdf`. De
 | Enlace privado Axtel | ARO ↔ centro de datos local | §2, RNF-002. |
 | OpenShift Secrets | Resguardo de credenciales y variables sensibles | §2, RNF-001, DEC-004. |
 | WAF Radware + Azure WAF App Gateway | Perímetro institucional y control de exposición del namespace | §2, RNF-004, DEC-008. |
-| Contenedores | OpenJDK 17 (imagen base), runtime sin shell, usuario no root | RNF-001, RNF-005. |
+| Contenedores | OpenJDK 21 (imagen base), runtime sin shell, usuario no root | RNF-001, RNF-005; coherente con §2.1 (Java 21). |
+
+> **Repositorios Maven adicionales:** el POM padre declara el repositorio de Shibboleth porque OpenSAML (dependencia transitiva de Spring Security SAML2 Service Provider) no se publica en Maven Central; sin él, el build de un clon limpio no resuelve. El escaneo OWASP de dependencias queda fuera del build por defecto (`-Psecurity-scan`): la descarga del NVD requiere `NVD_API_KEY` y rompería `./mvnw clean verify` sin ella.
 
 ### 2.4 Protocolos y contratos criptográficos
 
@@ -613,7 +615,7 @@ public interface AuthConsumerClient {
 
 | Elemento | Definición |
 |---|---|
-| Imagen | OpenJDK 17 (JRE) como base, build multi-stage con Maven Wrapper; imagen final sin shell, usuario no root, tamaño objetivo < 300 MB `[derivado]`. |
+| Imagen | OpenJDK 21 (JRE) como base, build multi-stage con Maven Wrapper; imagen final sin shell, usuario no root, tamaño objetivo < 300 MB `[derivado]`. |
 | Artefactos | `auth-service` (JAR), `auth-admin-ui` (bundle estático servido por nginx dentro del pod o por el route), `auth-consumer` (npm package + bundle de microfront federado). |
 | Plataforma | OpenShift 4.15.x, namespace `authenticator` (creado y endurecido por Monex — §4.7). |
 | Scaling | Mínimo 2 réplicas en PROD con `PodDisruptionBudget` y `requests/limits` de CPU y memoria; HPA por CPU `[derivado]`. |

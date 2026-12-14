@@ -1,0 +1,67 @@
+{
+  "id": "US-001",
+  "title": "Inicializar la plantilla base del proyecto en Java 21 + Spring Boot + Spring Security (M0 — Fundación)",
+  "status": "done",
+  "actor": "Equipo de desarrollo backend (Qualtop)",
+  "priority": "High",
+  "effort": "M",
+  "description": "Como equipo de desarrollo backend del módulo Authenticator de Monex,\nquiero inicializar la plantilla base del proyecto (monorepo, POM padre, módulo `auth-service` arrancable, Spring Security, configuración multi-ambiente y esquema PostgreSQL) con Java 21, Spring Boot y Spring Security,\npara partir de una base reproducible y alineada con los specs (product, architecture y modules), con la estructura modular del namespace `authenticator` ya preparada y sin bloquear la implementación de M0..M6.",
+  "linked_requirements": [
+    "RF-001",
+    "RF-002",
+    "RF-003",
+    "RF-004",
+    "RF-005",
+    "RF-006",
+    "RF-007",
+    "RF-008",
+    "RNF-001",
+    "RNF-002",
+    "RNF-003",
+    "RNF-005",
+    "RNF-006"
+  ],
+  "scope": {
+    "in_scope": [
+      "Plantilla base del monorepo del módulo Authenticator: POM padre (BOM de Spring Boot), Maven Wrapper (`./mvnw`), directorios `auth-service/`, `database/`, `deploy/`, `docs/`, `tests/e2e/`, y placeholders de `auth-admin-ui/` y `auth-consumer/` (sin implementación de front en esta HU).",
+      "Proyecto Spring Boot arrancable (`AuthApplication`) con Java 21 (toolchain y `maven.compiler.release=21`), Spring Boot 3.3.x y Spring Security 6.3.x, con su cadena de filtros y resource server configurados de base.",
+      "Paquetes base del namespace `authenticator` preparados: `com.monex.auth.config`, `common` (dto, error, context), `routing`, `entra`, `wso2`, `token`, `audit`, `registry`, `web` — es decir, la frontera de módulos M0..M6 prevista en `specs/modules` §1 y §5, con `entra-id-auth` y `wso2-auth` ya delineatedos como adaptadores detrás de la interfaz `IdentityProvider` (sin implementación funcional).",
+      "Dependencias base del stack detectado: Spring Web, Spring Data JPA, Flyway, driver PostgreSQL, Nimbus JOSE+JWT, Spring Security SAML2 Service Provider, Bouncy Castle (PKCS12), Resilience4j, Actuator/Micrometer, JUnit 5, Testcontainers (PostgreSQL) y WireMock (simulación de Entra ID y WSO2) — sin dependencias fuera de `specs/architecture` §2.",
+      "Configuración multi-ambiente con perfiles explícitos `dev`, `qa`, `prod` (`SPRING_PROFILES_ACTIVE`), mediante `@ConfigurationProperties` para `monex.entra.*`, `monex.wso2.*`, `monex.registry.*`, `monex.token.signing.*`, `monex.audit.*` y `monex.secrets.*`, con arranque fail-fast si falta un secreto obligatorio (sin valores por defecto inseguros).",
+      "Esquema PostgreSQL inicial de la Base de Datos Interna de Aplicaciones con migraciones Flyway versionadas en `database/`, `spring.jpa.hibernate.ddl-auto=validate` y esquema base de `audit_event` y del catálogo de aplicaciones (modelado definitivo sujeto a confirmación del motor en OQ-003).",
+      "Preparación de los contratos de soporte: OIDC (Entra ID), SAML 2.0, Client Credentials, JWT y keystore PKCS12 declarados como dependencias/configuración de la plantilla, sin implementar aún los flujos de autenticación.",
+      "Manifiestos y convenciones de despliegue en ARO: `deploy/` con Deployment (múltiples réplicas, readiness/liveness probes, PDB), Route, NetworkPolicy y referencias a OpenShift Secrets — sin ejecutar despliegues en DEV/QA/PROD.",
+      "Convención de resolución de secretos: credenciales, llaves privadas y URIs sensibles resueltas desde OpenShift Secrets del namespace `authenticator` (montadas como archivos/variables), nunca versionadas ni en logs (RNF-001, DEC-004).",
+      "Quality gate mínima del build: `./mvnw clean verify` ejecuta compilación, pruebas unitarias, validaciones de estilo (Spotless/Checkstyle) y escaneo de dependencias sin hallazgos críticos; un endpoint `GET /actuator/health` operativo.",
+      "Documentación mínima en `docs/`: arquitectura de la plantilla, contrato de configuración por ambiente y runbook de arranque local."
+    ],
+    "out_of_scope": [
+      "Lógica funcional de autenticación, enrutamiento por `application_id`, emisión/verificación de tokens y escritura de auditoría (corresponden a M1, M4, M5, F1..F4).",
+      "Integración real con Microsoft Entra ID y WSO2 por enlace privado Axtel: en esta HU solo se prepara configuración, contratos y dependencias; la conectividad Axtel se valida con el script de conectividad (CS-11), no como parte del arranque.",
+      "Implementación de `auth-admin-ui` (M7) y `auth-consumer` (M8), incluyendo microfront de login y SDK cliente.",
+      "Modelado definitivo y carga del catálogo de aplicaciones (M6 completo), pantallas propias de login/MFA y cualquier lógica de negocio de banca.",
+      "Despliegues en DEV, QA/UAT y PROD, habilitación de infraestructura del clúster ARO y reglas del WAF: responsabilidad de Monex (§4.7 fuera de alcance).",
+      "Integración directa con CyberArk (relegada a etapa posterior, DEC-004), gestión de usuarios/grupos/roles corporativos y MFA propio.",
+      "Pruebas E2E de navegador, de estrés y rendimiento (F7) y escaneo de vulnerabilidades a nivel de release (se mantiene el gate de dependencias en el build)."
+    ]
+  },
+  "acceptance_criteria": [
+    "AC-01 — El repositorio inicializa desde cero con un único comando (`./mvnw clean verify`) que compila, ejecuta las pruebas y valida estilo y dependencias, sin pasos manuales adicionales.",
+    "AC-02 — El proyecto está configurado para Java 21: `maven.compiler.release=21` y toolchain Java 21 en el POM padre; la versión de Spring Boot es 3.3.x y la de Spring Security 6.3.x, ambas alineadas con `specs/architecture` §2.",
+    "AC-03 — Existe un POM padre (BOM/gestión de dependencias) y el módulo `auth-service` arranca como aplicación Spring Boot (`AuthApplication`) con su `application.yml` y los directorios `database/`, `deploy/`, `docs/`, `tests/e2e/` del monorepo.",
+    "AC-04 — La estructura de paquetes refleja la modularidad del namespace `authenticator`: `config`, `common`, `routing`, `entra`, `wso2`, `token`, `audit`, `registry`, `web`, de modo que `entra/` y `wso2/` quedan detrás de la interfaz `IdentityProvider` y sin dependencias inversas (regla de imports de `specs/architecture` §3.2).",
+    "AC-05 — Spring Security está habilitado con una cadena de filtros y resource server configurados; el arranque expone `GET /actuator/health` en estado `UP` y las pruebas de integración validan que una ruta protegida responde 401 sin token y 200 con token válido.",
+    "AC-06 — Las dependencias del stack detectado están declaradas y disponibles: OIDC (Spring Security OAuth2 Client/Resource Server), SAML 2.0 (Spring Security SAML2 Service Provider), JWT (Nimbus JOSE+JWT), PKCS12 (Bouncy Castle), Client Credentials, PostgreSQL (driver + Spring Data JPA + Flyway), Resilience4j y Testcontainers/WireMock para pruebas.",
+    "AC-07 — La configuración es multi-ambiente con perfiles explícitos `dev`, `qa`, `prod`; si `SPRING_PROFILES_ACTIVE` no está definida el arranque falla con mensaje explícito (nunca se deduce por heurística).",
+    "AC-08 — Los valores sensibles (client secret de Entra ID, credencial de WSO2, contraseña de la base de datos, clave privada RSA de firma, keystore PKCS12) se resuelven desde OpenShift Secrets vía `monex.*.secretRef` / volúmenes de secreto; el repositorio no contiene secretos, llaves privadas ni cadenas de conexión reales, y el arranque falla rápido si falta un secreto obligatorio.",
+    "AC-09 — Los tres ambientes quedan diferenciados en configuración: DEV apunta a instancias de prueba de Entra ID y WSO2 Dev; QA/UAT usa secretos y URIs de homologación; PROD apunta a ARO con réplicas múltiples, conectividad endurecida por Axtel y secretos en OpenShift Secrets.",
+    "AC-10 — La conexión a PostgreSQL está configurada con `ddl-auto=validate` y las migraciones Flyway de `database/` se aplican antes de aceptar tráfico; una prueba de integración con Testcontainers verifica la creación del esquema base (catálogo de aplicaciones y `audit_event`).",
+    "AC-11 — `deploy/` incluye manifiestos declarativos de ARO (Deployment con réplicas múltiples, `readinessProbe`/`livenessProbe` sobre `/actuator/health/*`, `PodDisruptionBudget`, Route, NetworkPolicy) que referencian OpenShift Secrets, sin desplegar en DEV/QA/PROD.",
+    "AC-12 — No se incluyen pantallas propias de login ni de MFA, ni código de WSO2, ni dependencias fuera de `specs/architecture` §2; el proceso no expone el namespace `authenticator` a internet y toda ruta prevista queda parametrizada para ser autorizada explícitamente en el WAF App Gateway.",
+    "AC-13 — `docs/` documenta la arquitectura de la plantilla, el contrato de configuración por ambiente (`monex.*`), el mecanismo de resolución de secretos y el runbook de arranque local y de pruebas.",
+    "AC-14 — El build falla ante errores de estilo (Spotless/Checkstyle en fase `validate`), ante hallazgos de seguridad críticos/altos sin remediar en el escaneo de dependencias, y ante tests rojos; existe al menos una prueba por cada RF-001..RF-008 que la plantilla habilita (CS-03) o placeholder explícito etiquetado para las historias posteriores.",
+    "AC-15 — La HU queda trazada: cada criterio se vincula a un RF/RNF canónico de §4.4/§4.5 (`RF-001`..`RF-008`, `RNF-001`..`RNF-006`) usando la numeración de 3 dígitos, y las desviaciones de versión detectadas frente a `specs/architecture` §2 quedan anotadas en `notes`."
+  ],
+  "notes": "Referencias del encargo: [cite: 10, 11, 13, 29] → alineación con `specs/product` §3.1 (In Scope), `specs/architecture` §2 (tech stack), §3 (estructura y capas), §3.2 (multi-ambiente) y `specs/modules` §3 (M0 Fundación) y §6 (fase F0).\n\nDesviación de stack a registrar: `specs/architecture` §2 fija Java **17.0.11** `[derivado]` (marcado como pendiente de confirmación en OQ-002), mientras esta HU inicializa la plantilla con **Java 21** por indicación del equipo. Java 21 es LTS y compatible con Spring Boot 3.3.x, pero la tabla §2.1 del spec de arquitectura debe actualizarse (17.0.11 → 21.x LTS) y OQ-002 cerrarse con la versión exacta antes de que F0 se considere cerrada (regla §6.2 de `specs/modules`: «ninguna fase puede iniciar sin cerrar sus OQ»; F0 requiere OQ-002 y OQ-003).\n\nDependencia de OQ-003: el motor PostgreSQL 16 y su modelo relacional definitivo siguen `[derivado]`; esta HU entrega únicamente el esquema base con migraciones Flyway y una entidad/ejemplo de catálogo, sin fijar el modelo definitivo (modificarlo requiere aprobación: regla «Ask first» del project-spec).\n\n— Nota de ejecución (2026-12-11, change CHG-20261211-001) —\nLa plantilla quedó implementada (14/14 tareas del change, 97 pruebas unitarias verdes con `./mvnw -Pskip-it clean verify`). La desviación Java 21 quedó aplicada en el POM padre y registrada en el delta de arquitectura del change; OQ-002 y OQ-003 siguen ABIERTAS para el equipo (no se cerraron unilateralmente). Recordatorio del §6.2: F0 no se considera cerrada hasta que el equipo confirme la versión exacta de Java 21 y el motor definitivo. La nota original decía «no se genera código en esta HU»: eso aplica a la definición; la ejecución sí generó la plantilla descrita en el alcance (in_scope).\n\nReglas de estilo respetadas en la implementación: inyección por constructor, records, Optional, sin `var`, logging SLF4J parametrizado (specs/architecture §7).\n\nActualización de verificación (2026-12-11): la ejecución de integración real detectó y corrigió dos problemas que las pruebas de slice no cubrían: (1) colisión del nombre de bean `requestContextFilter` con `WebMvcAutoConfiguration` (el servicio no habría arrancado), resuelta renombrando el bean a `monexRequestContextFilter`; (2) `/actuator/prometheus` no estaba en `permitAll` en `SecurityConfig` (el scraper habría recibido 401), corregido. Conteo real de la suite: 97 pruebas unitarias + 6 ITs sin Docker en verde local (`InternalPingSecurityIT` 4/4, `EntraIdWireMockIT` 2/2); `ObservabilityEndpointsIT` (3, reescrita como contexto completo) y `RegistrySchemaIT` (3) requieren Docker y se ejecutan en CI.",
+  "created_at": "2026-09-12"
+}

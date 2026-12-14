@@ -258,10 +258,18 @@
     "M5 — audit (registro centralizado de eventos y transacciones de seguridad)",
     "M6 — app-registry (Base de Datos Interna deAplicaciones: catálogo, llaves, secretos, URIs)",
     "M7 — auth-admin-ui (pantalla de administración protegida con roles/claims de Entra ID)",
-    "M8 — auth-consumer (librería cliente + microfront de login desacoplado)"
+    "M8 — auth-consumer (librería cliente + microfront de login desacoplado)",
+    "M0 — Tipado global en `common/dto` (`AuthenticationChannel`): el canal de autenticación es compartido por routing, adaptadores y modelo canónico sin dependencias inversas entre `routing` y `token/model` (refuerza la regla de imports de specs/architecture 3.2).",
+    "M0 — `PlaceholderSecretResolver`: resolución de secretos por nombre de Secret contra `monex.secrets.mount-root`, por ruta absoluta montada (POSIX y Windows) o por variable `MONEX_SECRET_<NOMBRE>`; `require()` lanza `MissingSecretException` con nombre lógico y referencia. Nunca lee properties planas.",
+    "M0 — `EnvironmentProfileValidator`: arranque fail-fast si `SPRING_PROFILES_ACTIVE` falta o no es `dev|qa|prod`, y si un secreto de `monex.secrets.required` no resuelve.",
+    "M0 — Validadores compartidos con una sola implementación por regla: `ApplicationIdValidator`, `RedirectUriValidator` (allowlist por ambiente y http solo en DEV), `AudienceValidator`, `TokenTtlValidator` (60–3600 s), `SecretRefValidator`, `ClientIdValidator`.",
+    "M0 — Propiedades tipadas con validación JSR-380 para `monex.entra`, `monex.wso2`, `monex.registry`, `monex.token.signing`, `monex.audit`, `monex.secrets` y `monex.security` (JWKS del resource server parametrizado por ambiente).",
+    "M0 — Quality gate verificable: Spotless (formato Eclipse, línea 120) + Checkstyle (métodos ≤50 líneas, complejidad ciclomática ≤10, sin imports comodín ni sin usar, sin campos mutables públicos) en la fase `validate`; JaCoCo con umbral 80% de líneas / 70% de ramas en `verify`; OWASP dependency-check activable con `-Psecurity-scan` (falla con CVSS ≥ 7, supresiones documentadas y fechadas).",
+    "M0 — Pruebas sin red: test de arquitectura de frontera de paquetes, validación estructural de los manifiestos de ARO, prueba anti-secretos sobre los archivos de configuración y placeholders trazables por RF-001..RF-008 (etiquetados `placeholder`, excluidos de Failsafe).",
+    "M0 — Esquema base PostgreSQL en `database/` (esquemas `registry` y `audit`): `registry_application` con checks de canal/estado/TTL, historial versionado JSONB y `audit_event` indexado por tiempo, aplicación y desenlace. Motor definitivo pendiente en OQ-003."
   ],
   "tech_stack_detected": [
-    "Java",
+    "Java 21 (LTS)",
     "Spring Boot",
     "Spring Security",
     "OIDC",
@@ -273,8 +281,346 @@
     "WSO2",
     "Enlace privado Axtel",
     "OpenShift Secrets",
-    "PostgreSQL [derivado]"
+    "PostgreSQL [derivado]",
+    "Java 21 LTS como plataforma de compilación y ejecución de la plantilla (toolchain y `maven.compiler.release=21` en el POM padre). El spec §2.1 fija 17.0.11: la desviación la ordena la historia (notes de US-001) y queda pendiente de cerrarse en OQ-002. Java 21 es LTS y compatible con Spring Boot 3.3.5.",
+    "Repositorio Maven de Shibboleth en el POM padre: OpenSAML (dependencia transitiva de Spring Security SAML2 Service Provider) no se publica en Maven Central, de modo que el build de un clon limpio no resuelve sin él."
   ],
   "status": "draft",
-  "last_updated": "2026-09-12"
+  "last_updated": "2026-12-14T17:37:03.153Z",
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Inicializar la plantilla base del proyecto en Java 21 + Spring Boot + Spring Security (M0 — Fundación)",
+      "status": "done",
+      "priority": "High",
+      "actor": "Equipo de desarrollo backend (Qualtop)",
+      "linked_requirements": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-007",
+        "RF-008",
+        "RNF-001",
+        "RNF-002",
+        "RNF-003",
+        "RNF-005",
+        "RNF-006"
+      ],
+      "created_at": "2026-09-12"
+    }
+  ],
+  "active_change_id": "CHG-20261211-001",
+  "changes_index": [
+    {
+      "id": "CHG-20261211-001",
+      "title": "plantilla",
+      "status": "verified",
+      "story_ids": [
+        "US-001"
+      ],
+      "created_at": "2026-12-11T16:15:17.502Z",
+      "updated_at": "2026-12-14T17:37:03.144Z"
+    }
+  ],
+  "discovery": {
+    "assets_summary": "",
+    "assets_index": []
+  },
+  "traceability": {
+    "active_change_id": "CHG-20261211-001",
+    "generated_at": "2026-12-14T17:37:03.138Z",
+    "error_count": 0,
+    "warning_count": 0,
+    "code_ref_count": 9,
+    "doc_ref_count": 158,
+    "task_count": 14,
+    "test_count": 15,
+    "errors_preview": [],
+    "warnings_preview": [],
+    "tasks": [
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-001",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001",
+          "SCN-014"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-002",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-003",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001",
+          "SCN-014"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-004",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-002",
+          "SCN-013"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-005",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-003",
+          "SCN-004"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-006",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-003",
+          "SCN-004",
+          "SCN-005"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-007",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-006"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-008",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-007"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-009",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-007"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-010",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-008",
+          "SCN-014"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-011",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-001",
+          "SCN-014"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-012",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-002",
+          "SCN-003",
+          "SCN-004",
+          "SCN-005",
+          "SCN-006",
+          "SCN-007",
+          "SCN-009",
+          "SCN-010",
+          "SCN-011",
+          "SCN-012"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-013",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-015"
+        ]
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "task_id": "TASK-014",
+        "story_id": "US-001",
+        "status": "done",
+        "done": true,
+        "test_refs": [
+          "SCN-014",
+          "SCN-015"
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-001",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-002",
+        "story_id": "US-001",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-003",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-004",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-005",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-006",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-007",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-008",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-009",
+        "story_id": "US-001",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-010",
+        "story_id": "US-001",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-011",
+        "story_id": "US-001",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-012",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-013",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-014",
+        "story_id": "US-001",
+        "type": "integration",
+        "status": "passing",
+        "checked": true
+      },
+      {
+        "change_id": "CHG-20261211-001",
+        "scenario_id": "SCN-015",
+        "story_id": "US-001",
+        "type": "unit",
+        "status": "passing",
+        "checked": true
+      }
+    ]
+  }
 }

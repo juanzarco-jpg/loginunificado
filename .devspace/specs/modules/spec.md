@@ -103,6 +103,29 @@ Todas las validaciones son **compartidas** (una implementación, usada por M1, M
 3. **Sin dependencias de dominio**: M0 no importa `routing/`, `token/model` ni `entra/`/`wso2/`.
 4. **Contrato de correlación** obligatorio en todas las capas: M0 provee `RequestContextFilter` que genera/valida `X-Correlation-Id`.
 
+### 3.5 Piezas de M0 implementadas en la plantilla base (F0, US-001)
+
+> Implementado y verificado en el change `CHG-20261211-001` (F0 — Fundación). La lista fija qué quedó en la base y qué no.
+
+| Pieza | Ubicación | Nota |
+|---|---|---|
+| `AuthenticationChannel` | `common/dto` | Tipado global; el canal lo comparten routing, adaptadores y modelo canónico sin dependencias inversas entre `routing` y `token/model`. |
+| `PlaceholderSecretResolver` | `common/security` | Resuelve secretos por nombre de Secret contra `monex.secrets.mount-root`, por ruta absoluta montada (POSIX y Windows) o por variable `MONEX_SECRET_<NOMBRE>`; `require()` lanza `MissingSecretException` con nombre lógico y referencia. Nunca lee properties planas. |
+| `EnvironmentProfileValidator` | `config` | Arranque fail-fast si `SPRING_PROFILES_ACTIVE` falta o no es `dev|qa|prod`, y si un secreto de `monex.secrets.required` no resuelve. |
+| Validadores compartidos | `common/validation` | Una sola implementación por regla: `ApplicationIdValidator`, `RedirectUriValidator` (allowlist por ambiente; `http` solo en DEV), `AudienceValidator`, `TokenTtlValidator` (60–3600 s), `SecretRefValidator`, `ClientIdValidator`. |
+| Propiedades tipadas | `config` | JSR-380 para `monex.entra`, `monex.wso2`, `monex.registry`, `monex.token.signing`, `monex.audit`, `monex.secrets` y `monex.security` (JWKS del resource server parametrizado por ambiente). |
+| Quality gate | build | Spotless (formato Eclipse, línea 120) + Checkstyle (métodos ≤ 50 líneas, complejidad ciclomática ≤ 10, sin imports comodín ni sin usar, sin campos mutables públicos) en `validate`; JaCoCo con umbral 80 % de líneas / 70 % de ramas en `verify`; OWASP dependency-check activable con `-Psecurity-scan` (falla con CVSS ≥ 7, supresiones documentadas y fechadas). |
+| Pruebas sin red | tests | Test de arquitectura de frontera de paquetes, validación estructural de los manifiestos de ARO, prueba anti-secretos sobre archivos de configuración y placeholders trazables por RF-001..RF-008 (etiquetados `placeholder`, excluidos de Failsafe). |
+| Esquema base | `database/` | Esquemas `registry` y `audit`: `registry_application` con checks de canal/estado/TTL, historial versionado JSONB y `audit_event` indexado por tiempo, aplicación y desenlace. Motor definitivo pendiente en OQ-003. |
+
+**Decisiones locales de F0** `[derivado]`, integradas en este spec desde el change `CHG-20261211-001`:
+
+1. El motor PostgreSQL 16 de `specs/architecture` §10 se trata como derivado (OQ-003 abierto): el esquema entregado no fija el modelo definitivo.
+2. La auditoría en Fase 1 vive en el esquema `audit` de la misma base interna; el destino definitivo sigue en OQ-006 (retención 365 días como default configurable).
+3. La fila de ejemplo del catálogo (`V2__seed_reference_application.sql`) es de DEV, idempotente y solo con `credential_secret_ref`.
+4. Los manifiestos de `deploy/` no se ejecutan desde el repositorio (DEC-009); la Route sin `host` y la NetworkPolicy con deny por defecto son la convención.
+5. Los perfiles `qa`/`prod` no exponen URIs con credencial; en PROD varios valores llegan por ConfigMap/env de ARO con defaults fijados en el YAML.
+
 ## 4. Contratos de integración (firmas, tipos de entrada/salida)
 
 ### 4.1 Interfaz interna del proveedor de identidad (M1 ↔ M2/M3)

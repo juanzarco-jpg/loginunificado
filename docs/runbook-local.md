@@ -1,0 +1,70 @@
+# Runbook local — plantilla del módulo Authenticator
+
+## Requisitos
+
+- JDK 21 (LTS) en `JAVA_HOME` (se usó OpenJDK 21.0.7 durante la implementación).
+- Docker **solo** para las pruebas de integración con Testcontainers (`*IT`).
+- Sin Maven instalado: el wrapper descarga Maven 3.9.9 (con SHA-256 verificado) en la primera
+  ejecución.
+
+## Build y pruebas
+
+```bash
+# Build completo con pruebas unitarias, estilo, cobertura e IT (requiere Docker)
+./mvnw clean verify
+
+# Build sin Docker (omite las pruebas de integración)
+./mvnw -Pskip-it clean verify
+
+# Solo compilación
+./mvnw clean compile
+
+# Reformatear el código con Spotless (el build valida el formato en la fase validate)
+./mvnw spotless:apply
+
+# Escaneo OWASP de dependencias (requiere NVD_API_KEY; falla con CVSS >= 7)
+NVD_API_KEY=... ./mvnw -Psecurity-scan verify
+```
+
+En Windows (`cmd.exe`): `mvnw.cmd clean verify` con `JAVA_HOME` apuntando al JDK 21.
+
+En Linux/macOS, tras clonar, da permiso de ejecucion al wrapper una sola vez si git no lo conserva
+(el archivo se creo en Windows):
+
+```bash
+chmod +x mvnw   # o: git update-index --chmod=+x mvnw antes de commit
+```
+
+El CI usa `bash mvnw`, que funciona sin el bit de ejecucion.
+
+## Arranque local (perfil dev)
+
+```bash
+export SPRING_PROFILES_ACTIVE=dev
+./mvnw -pl auth-service spring-boot:run
+```
+
+- Health: `GET http://localhost:8080/actuator/health` → `{"status":"UP"}`.
+- Ruta protegida de prueba: `GET /api/v1/internal/ping` (401 sin token; 200 con JWT válido).
+- Correlación: la respuesta siempre lleva `X-Correlation-Id`.
+- Sin `SPRING_PROFILES_ACTIVE` el arranque aborta con mensaje explícito (perfiles admitidos:
+  `dev, qa, prod`).
+- Los secretos obligatorios del perfil (`monex.secrets.required`) deben existir como archivos en
+  `monex.secrets.mount-root` o como variables `MONEX_SECRET_*`; si falta alguno, el arranque aborta.
+
+## Estructura de pruebas
+
+| Tipo | Patrón | Ejecutor |
+|---|---|---|
+| Unitarias | `*Test.java` | Surefire (`mvnw test`) |
+| Integración | `*IT.java` | Failsafe (`mvnw verify`; `@Tag("integration")`) |
+| Placeholders RF | `@Tag("placeholder")` | Excluidos de Failsafe; documentan CS-03 |
+
+## Problemas frecuentes
+
+- **`InvalidPathException` al resolver un secreto en Windows**: `PlaceholderSecretResolver` acepta
+  rutas absolutas de Windows y POSIX; usa una ruta existente o el prefijo `MONEX_SECRET_`.
+- **`Flyway` no encuentra las migraciones en IT**: las pruebas de Testcontainers usan
+  `filesystem:../database` porque se ejecutan dentro del módulo `auth-service`.
+- **OpenSAML no resuelve**: es normal fuera de este repo; el POM padre ya declara el repositorio de
+  Shibboleth.

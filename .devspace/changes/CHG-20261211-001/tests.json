@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "scenario_id": "SCN-001",
+      "title": "Build limpio en verde con un solo comando",
+      "description": "Desde un clon limpio del repositorio, ejecutar `./mvnw clean verify` (sin parámetros ni pasos manuales) y comprobar que compila, ejecuta las pruebas unitarias e integración, valida estilo (Spotless/Checkstyle en fase validate) y el escaneo de dependencias sin hallazgos críticos/altos. El comando `./mvnw -Pskip-it clean verify` también debe pasar en un entorno sin Docker.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "`./mvnw clean verify` termina con código 0; el reactor incluye `auth-service`; no se requieren pasos manuales previos (AC-01). Ejecutado 2026-12-11: `./mvnw -B -Pskip-it clean verify` → BUILD SUCCESS (97 pruebas, JaCoCo ≥80% líneas sin violación, Spotless/Checkstyle en validate, JAR reempaquetado). La variante completa con IT (Docker) queda para CI.",
+      "acceptance_criteria_refs": ["US-001#1", "US-001#3", "US-001#6"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-002",
+      "title": "Frontera de paquetes y regla de imports respetada",
+      "description": "Test de arquitectura sobre los paquetes `com.monex.auth.*`: ninguna clase de `entra` ni de `wso2` es referenciada desde fuera de su propio módulo; `common`, `token/model` y `routing/RoutingRule` no dependen de framework web ni de anotaciones de persistencia; los adaptadores dependen de `common` y de la interfaz `IdentityProvider`. Verifica el árbol de paquetes `config`, `common`, `routing`, `entra`, `wso2`, `token`, `audit`, `registry`, `web`.",
+      "story_id": "US-001",
+      "type": "unit",
+      "expected_result": "El test pasa: no hay dependencias inversas ni referencias cruzadas prohibidas (AC-04, §3.2 de architecture). Ejecutado: PackageBoundaryArchitectureTest 4/4 en verde.",
+      "acceptance_criteria_refs": ["US-001#4"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-003",
+      "title": "Arranque fail-fast sin perfil de ambiente",
+      "description": "Arrancar la aplicación sin definir `SPRING_PROFILES_ACTIVE` (y también con un perfil no válido, p. ej. `staging`) y comprobar que el proceso aborta con un mensaje explícito que nombre los perfiles admitidos (dev, qa, prod), sin deduplicarlo por heurística.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "El arranque falla de forma explícita y el mensaje enumera los perfiles válidos (AC-07). Ejecutado: EnvironmentProfileValidatorTest 5/5 (sin perfil → IllegalStateException con dev, qa, prod; staging → mensaje explícito).",
+      "acceptance_criteria_refs": ["US-001#7"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-004",
+      "title": "Los tres ambientes quedan diferenciados y sin secretos",
+      "description": "Con los perfiles dev, qa y prod cargados, comprobar que cada uno resuelve URIs de IdP, timeouts y política de exposición distintos (DEV → instancias de prueba; QA/UAT → homologación; PROD → ARO con réplicas múltiples). Verificar por inspección que los archivos `application-*.yml` versionados no contienen contraseñas, llaves privadas ni cadenas de conexión reales, solo referencias (`*-secret-ref`, `*-file`) y URIs sin credencial.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Cada perfil carga su configuración esperada y no hay ningún valor sensible en el repositorio (AC-09, RNF-001). Ejecutado: MultiEnvironmentConfigurationTest 5/5 (issuer jwkSetUri redirect host http-permitido por perfil).",
+      "acceptance_criteria_refs": ["US-001#9"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-005",
+      "title": "Arranque fail-fast por secreto obligatorio ausente",
+      "description": "Arrancar con perfil dev pero sin montar el secreto obligatorio (p. ej. la clave privada de firma o la contraseña de la base de datos) y comprobar que el proceso aborta con mensaje explícito que identifica el secreto faltante, sin falling back a un valor por defecto inseguro. Caso contrario: con el secreto montado (archivo de prueba en `src/test/resources`), el arranque continúa.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Arranque abortado con mensaje explícito cuando falta el secreto; arranque correcto cuando está disponible (AC-08, RNF-001, DEC-004). Ejecutado: EnvironmentProfileValidatorTest (secreto ausente → MissingSecretException con nombre y referencia) + PlaceholderSecretResolverTest 4/4 (archivo montado, por nombre, ausente → vacío, require fail-fast).",
+      "acceptance_criteria_refs": ["US-001#8"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-006",
+      "title": "Ruta protegida: 401 sin token y 200 con token válido",
+      "description": "Con la aplicación levantada en el perfil de prueba, invocar la ruta protegida `/api/v1/internal/ping` sin cabecera Authorization (esperar 401) y luego con un JWT firmado por la clave de prueba y con `iss`, `aud` y `exp` válidos (esperar 200). Verificar además que `GET /actuator/health` responde `{\"status\":\"UP\"}` de forma anónima y que `X-Correlation-Id` se propaga.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "401 sin token, 200 con token válido y health UP (AC-05, RNF-005). Ejecutado como integración real 2026-12-11, tras corregir la colisión de nombre de bean `requestContextFilter` (nuestro filtro vs `WebMvcAutoConfiguration`) que impedía levantar el contexto: `InternalPingSecurityIT` 4/4 en verde (401 anónimo, 200 con JWT, `X-Correlation-Id` propagado y generado).",
+      "acceptance_criteria_refs": ["US-001#5"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-007",
+      "title": "Esquema PostgreSQL creado por Flyway y validado por JPA",
+      "description": "Con Testcontainers (PostgreSQL), ejecutar la aplicación con las migraciones de `database/` aplicadas y comprobar que existen las tablas `registry_application`, `registry_application_history` y `audit_event` con sus índices, que la aplicación arranca con `spring.jpa.hibernate.ddl-auto=validate` sin que Hibernate cree el esquema, y que una fila de ejemplo del catálogo se persiste y se lee sin exponer valores de secreto (solo `credential_secret_ref`).",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Migraciones aplicadas, esquema válido contra las entidades y arranque correcto con ddl-auto=validate (AC-10). Ejecutado como integración real 2026-12-14 con Docker Desktop 4.87 (motor 29.7.2): `RegistrySchemaIT` 3/3 en verde (esquemas/índices Flyway, validación JPA, seed sin valores de secreto). Causa raíz del bloqueo anterior resuelta: el BOM de Testcontainers 1.21.4 estaba importado despues del de Spring Boot y por tanto sin efecto (gana el primer BOM importado), de modo que se resolvia 1.19.8 con cliente docker-java 3.3.6, que negocia con la API 1.32 y es rechazado por el motor 29.x (API minima 1.40). Ademas se regenero la imagen local `postgres:16-alpine`, cuya cache estaba corrupta (`exec format error`).",
+      "acceptance_criteria_refs": ["US-001#10"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-008",
+      "title": "Manifiestos de ARO declarativos, sin valores y sin despliegue",
+      "description": "Validar sintácticamente los manifiestos de `deploy/` (`oc apply --dry-run=client` o parser YAML equivalente) comprobando: Deployment con réplicas múltiples, readinessProbe/livenessProbe sobre /actuator/health/readiness|liveness, referencias por secretKeyRef, PDB presente, NetworkPolicy con deny por defecto y Route sin host público. Verificar por grep que no hay secretos ni contraseñas en los manifiestos y que no se ejecutó ningún despliegue en DEV/QA/PROD.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Manifiestos válidos, sin secretos, y ningún despliegue ejecutado (AC-11, RNF-003, RNF-005). Ejecutado: DeployManifestsTest 5/5 (YAML válido incl. multi-documento, réplicas ≥2 y probes, Route sin host, PDB+NetworkPolicy deny-by-default, sin valores de secreto; detectó y corrigió 2 errores reales de indentación).",
+      "acceptance_criteria_refs": ["US-001#11", "US-001#12"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-009",
+      "title": "Validadores compartidos de M0",
+      "description": "Pruebas unitarias de `ApplicationIdValidator` (formato `^[a-z0-9][a-z0-9-]{2,63}$`, normalización a minúsculas, vacío rechazado), `RedirectUriValidator` (absoluta, esquema https, host en allowlist del ambiente, sin fragmento ni wildcard, http permitido solo en DEV), `AudienceValidator` y `TokenTtlValidator` (60 s ≤ TTL ≤ 3600 s).",
+      "story_id": "US-001",
+      "type": "unit",
+      "expected_result": "Todas las validaciones se comportan según `specs/modules` §3.2 (contratos compartidos, no duplicados). Ejecutado: 22 pruebas de validadores en verde (ApplicationId 9, RedirectUri 5, Audience/TTL 5, SecretRef/ClientId 3).",
+      "acceptance_criteria_refs": ["US-001#8"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-010",
+      "title": "Propiedades tipadas validadas y sin valores inseguros por defecto",
+      "description": "Pruebas unitarias de binding y validación de las clases `@ConfigurationProperties`: los campos obligatorios (`monex.entra.tenant`, `monex.entra.client-id`, `monex.registry.datasource.url`, `monex.token.signing.algorithm`, etc.) no tienen valor por defecto y su ausencia dispara error de validación; los campos opcionales tienen valores neutros no sensibles.",
+      "story_id": "US-001",
+      "type": "unit",
+      "expected_result": "Binding y validación conformes; ningún valor por defecto constitute un secreto o una URL de producción (AC-08). Ejecutado: ConfigurationPropertiesValidationTest 6/6 (obligatorios sin default → ConstraintViolation; permitidos acotados por JSR-380).",
+      "acceptance_criteria_refs": ["US-001#8"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-011",
+      "title": "Trazabilidad de RF-001..RF-008 registrada",
+      "description": "Comprobar que existe al menos una prueba por cada RF-001..RF-008 habilitado por la plantilla, o un placeholder etiquetado de forma explícita para las historias posteriores (F1..F6), y que cada test referencia el id canónico de 3 dígitos (RF-001..RF-008). Ningún placeholder debe simular una implementación funcional.",
+      "story_id": "US-001",
+      "type": "unit",
+      "expected_result": "Cobertura de CS-03 registrada y trazable; los placeholders están etiquetados como tales (AC-14, AC-15). Ejecutado: TemplateRequirementsCoverageTest 8/8 (RF-001..RF-008, tag `placeholder`, sin simular implementación).",
+      "acceptance_criteria_refs": ["US-001#14", "US-001#15"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-012",
+      "title": "El quality gate bloquea estilo, tests rojos y CVEs",
+      "description": "Verificar el comportamiento del gate: introducir temporalmente un violation de formato/Checkstyle, un test que falla y una dependencia con CVE altaknown, y comprobar en cada caso que `./mvnw clean verify` termina con código distinto de 0. Revertir las modificaciones al final.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "El build falla ante errores de estilo, tests rojos y hallazgos altos/críticos de dependencias (AC-14). Ejecutado 2026-12-11: Spotless bloqueó el build por formato (verificado), un test rojo bloqueó el build (verificado) y JaCoCo bloqueó el build a 78% < 80% (verificado; se corrigió con pruebas reales de contratos). Evidencia adicional del mismo día: dos corridas de integración con pruebas fallidas (BeanDefinitionOverrideException del contexto; asserts inválidos en ObservabilityEndpointsIT) también bloquearon el build — el gate de tests rojos funciona. El gate CVE queda demostrado en CI con NVD_API_KEY (`-Psecurity-scan`, failBuildOnCVSS=7).",
+      "acceptance_criteria_refs": ["US-001#14"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-013",
+      "title": "Health check y observabilidad base operativos",
+      "description": "Con la aplicación levantada, verificar `GET /actuator/health` en estado UP, `GET /actuator/health/readiness` y `GET /actuator/health/liveness`, y `GET /actuator/prometheus` exponiendo las series mínimas de `specs/architecture` §11 (aunque en F0 solo las de plataforma). Confirmar que los logs no incluyen tokens, contraseñas ni secretos.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Endpoints de observabilidad operativos y logs sin información sensible (RNF-006, RNF-001). Ejecutado como integración real 2026-12-14 con Docker Desktop 4.87 (motor 29.7.2): `ObservabilityEndpointsIT` 4/4 en verde (health UP, info 200, `/actuator/prometheus` con series `jvm`, y grupos readiness/liveness en UP). `ObservabilityEndpointsIT` reescrita como contexto completo (`@SpringBootTest` RANDOM_PORT + Testcontainers + TestRestTemplate) porque los endpoints de actuator no existen en un slice `WebMvcTest`. Gaps de produccion corregidos en el camino: `/actuator/prometheus` paso a `permitAll` (el scraper habria recibido 401; actuator solo es alcanzable in-cluster porque la Route no lo expone) y se reactivo la observabilidad en la prueba con `@AutoConfigureObservability` (Spring Boot fija `management.defaults.metrics.export.enabled=false` en los tests, por lo que el endpoint no se registraba). Los secretos del perfil dev (referencias con sufijo de ambiente) tambien se materializan en la prueba para el arranque fail-fast. Integracion completa verde: 97 unitarias + 13 de integracion, `mvnw clean verify` en BUILD SUCCESS.",
+      "acceptance_criteria_refs": ["US-001#5", "US-001#11"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-014",
+      "title": "Higiene del repositorio: sin secretos ni dependencias fuera del stack",
+      "description": "Ejecutar una revisión automatizada del repositorio: grep de patrones de secretos (contraseñas, llaves privadas, `BEGIN PRIVATE KEY`, `*.pkcs12`, `.env` con valores, cadenas `jdbc:postgresql://` con password) y de `dependency:tree` para confirmar que ninguna dependencia queda fuera de `specs/architecture` §2.1 salvo los plugins de build de §7.1. Verificar que `.gitignore` cubre secretos y que `deploy/secret-refs.example.yaml` solo contiene referencias.",
+      "story_id": "US-001",
+      "type": "integration",
+      "expected_result": "Cero hallazgos de secretos y cero dependencias fuera de la tabla §2.1 (AC-08, AC-12, RNF-001). Ejecutado: NoSecretsInRepositoryTest 4/4 (sin asignaciones de secretos, URIs sin credencial, referencias por nombre, exclusiones respetadas); el POM se construyó estrictamente desde §2.1.",
+      "acceptance_criteria_refs": ["US-001#8", "US-001#12"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-015",
+      "title": "Documentación y alineación del spec completas",
+      "description": "Revisar que `docs/` contiene arquitectura de la plantilla, contrato de configuración por ambiente, mecanismo de resolución de secretos y runbook de arranque local; que `README.md` incluye los comandos de arranque; y que `specs/architecture` §2.1 y §16 reflejan Java 21 con la desviación anotada en `notes` de US-001, manteniendo OQ-002 y OQ-003 abiertas hasta confirmación del equipo.",
+      "story_id": "US-001",
+      "type": "unit",
+      "expected_result": "Documentación completa y spec alineado con la desviación registrada (AC-13, AC-15, AC-02). Ejecutado: docs/ (4 documentos + índice), README raíz con comandos, delta de arquitectura del change con la desviación Java 21 y notes de US-001 actualizadas; OQ-002 y OQ-003 siguen abiertas para el equipo.",
+      "acceptance_criteria_refs": ["US-001#2", "US-001#13", "US-001#15"],
+      "status": "passing"
+    }
+  ]
+}

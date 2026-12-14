@@ -1,0 +1,129 @@
+# Deployment declarativo del microservicio auth en ARO (OpenShift 4.15.x).
+# No se ejecuta contra DEV/QA/PROD desde este repositorio (specs/architecture 4.7, DEC-009).
+# Los secretos se referencian por secretKeyRef/secretName: ningun valor viaja en el manifiesto (RNF-001).
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: authenticator
+  labels:
+    app: auth-service
+    app.kubernetes.io/part-of: loginunificado
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: auth-service
+  template:
+    metadata:
+      labels:
+        app: auth-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: auth-service
+          image: image-registry.openshift-image-registry.svc:5000/authenticator/auth-service:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                configMapKeyRef:
+                  name: auth-service-config
+                  key: spring_profiles_active
+            - name: MONEX_ENTRA_TENANT
+              valueFrom:
+                configMapKeyRef:
+                  name: auth-service-config
+                  key: entra_tenant
+            - name: MONEX_ENTRA_CLIENT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: auth-service-config
+                  key: entra_client_id
+            - name: MONEX_WSO2_SERVICE_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: auth-service-config
+                  key: wso2_service_user
+            - name: MONEX_TOKEN_SIGNING_KID
+              valueFrom:
+                configMapKeyRef:
+                  name: auth-service-config
+                  key: token_signing_kid
+          envFrom:
+            - configMapRef:
+                name: auth-service-config
+          volumeMounts:
+            - name: secrets
+              mountPath: /etc/monex/secrets
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+      volumes:
+        - name: secrets
+          secret:
+            secretName: auth-service-secrets
+            defaultMode: 0400
+            items:
+              - key: token-signing-key
+                path: token-signing-key
+              - key: registry-password
+                path: registry-password
+              - key: entra-client-secret
+                path: entra-client-secret
+              - key: wso2-service-user
+                path: wso2-service-user
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: auth-service

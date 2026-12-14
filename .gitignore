@@ -1,0 +1,45 @@
+# Compilados y herramientas
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+node_modules/
+dist/
+build/
+out/
+
+# Secretos y material criptografico (RNF-001, DEC-004): nunca se versionan
+.env
+.env.*
+*.pkcs12
+*.p12
+*.jks
+*.keystore
+*.pem
+*.key
+*.p8
+*.pfx
+secrets/
+**/secrets/**
+!deploy/secret-refs.example.yaml
+
+# Configuracion local no versionada
+application-local.yml
+application-local.yaml
+*.local.yml
+*.local.yaml
+
+# Logs y temporales
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
