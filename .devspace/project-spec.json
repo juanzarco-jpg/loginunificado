@@ -286,7 +286,7 @@
     "Repositorio Maven de Shibboleth en el POM padre: OpenSAML (dependencia transitiva de Spring Security SAML2 Service Provider) no se publica en Maven Central, de modo que el build de un clon limpio no resuelve sin él."
   ],
   "status": "draft",
-  "last_updated": "2026-12-14T17:37:03.153Z",
+  "last_updated": "2026-12-14T18:57:56.855Z",
   "user_stories": [
     {
       "id": "US-001",
@@ -312,17 +312,18 @@
       "created_at": "2026-09-12"
     }
   ],
-  "active_change_id": "CHG-20261211-001",
+  "active_change_id": "",
   "changes_index": [
     {
       "id": "CHG-20261211-001",
       "title": "plantilla",
-      "status": "verified",
+      "status": "archived",
+      "applied_at": "2026-12-14T18:57:01.979Z",
       "story_ids": [
         "US-001"
       ],
       "created_at": "2026-12-11T16:15:17.502Z",
-      "updated_at": "2026-12-14T17:37:03.144Z"
+      "updated_at": "2026-12-14T18:57:56.838Z"
     }
   ],
   "discovery": {

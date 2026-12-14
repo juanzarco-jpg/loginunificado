@@ -1,4 +1,4 @@
-# Perfil DEV: instancias de prueba de Entra ID y WSO2 Dev (specs/architecture 4.2).
+ # Perfil DEV: instancias de prueba de Entra ID y WSO2 Dev (specs/architecture 4.2).
 # Sin credenciales: solo referencias a secretos y URIs de prueba sin credencial (RNF-001).
 
 monex:

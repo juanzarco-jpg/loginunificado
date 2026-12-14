@@ -280,8 +280,9 @@ Convenciones observables en el extracto y obligatorias en todo el código:
 
 - **Spotless** con formatter `eclipse` + import order `com, org, java` + wildcard imports deshabilitados + línea máxima 120 (config `[derivado]`).
 - **Checkstyle** `[derivado]`: sin métodos mayores a 50 líneas, sin ciclomático > 10, sin campos mutables públicos.
-- **ErrorProne** vía `-Xplugin` del compilador `[derivado]`: nulos y contratos verificados en compilación.
+- **ErrorProne** vía `-Xplugin` del compilador `[derivado, previsto]`: nulos y contratos verificados en compilación; **no activado** en la plantilla de F0.
 - Errores de formato **bloquean el build** (se ejecutan en `validate`).
+- **OWASP dependency-check** `[derivado]` (change CHG-20261211-001): corre fuera del build con `-Psecurity-scan` — la descarga del NVD rompería `./mvnw clean verify` sin `NVD_API_KEY` — y falla ante hallazgos con CVSS ≥ 7; las supresiones se documentan con fecha de vigencia en `config/dependency-check/suppressions.xml`.
 
 ## 8. Flujo de Git
 
