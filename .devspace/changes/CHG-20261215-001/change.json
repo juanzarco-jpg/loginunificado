@@ -1,0 +1,11 @@
+{
+  "id": "CHG-20261215-001",
+  "title": "Implementar US-003 - Endpoint de login inicial en modo mock/stub (invocable en dev sin llamadas externas)",
+  "status": "verified",
+  "created_at": "2026-12-15T17:31:01.494Z",
+  "updated_at": "2026-12-15T18:32:57.472Z",
+  "summary": "Endpoint stub POST /api/v1/stub/login en auth-service: DTO validado, respuesta STUB_IN_CONSTRUCTION sin identidad ni llamadas externas; habilitado solo en dev; modo standalone opt-in sin DataSource/JPA ni secretos; pruebas unitarias e integración.",
+  "story_ids": [
+    "US-003"
+  ]
+}

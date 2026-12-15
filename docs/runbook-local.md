@@ -52,6 +52,41 @@ export SPRING_PROFILES_ACTIVE=dev
 - Los secretos obligatorios del perfil (`monex.secrets.required`) deben existir como archivos en
   `monex.secrets.mount-root` o como variables `MONEX_SECRET_*`; si falta alguno, el arranque aborta.
 
+## Stub de login (solo perfil dev)
+
+Con `SPRING_PROFILES_ACTIVE=dev` el endpoint de andamiaje `POST /api/v1/stub/login` (US-003) está
+habilitado y es invocable sin credencial:
+
+```bash
+curl -X POST http://localhost:8080/api/v1/stub/login \
+  -H "Content-Type: application/json" \
+  -H "X-Correlation-Id: demo-001" \
+  -d '{"id":"req-001","app":"banca-personas"}'
+```
+
+- Responde `200` con `status=STUB_IN_CONSTRUCTION`, `authenticated=false`, los valores recibidos,
+  el `applicationId` normalizado y el `correlationId`; no emite token ni simula sesión.
+- Entrada inválida → `400` con el sobre común (`error=VALIDATION_ERROR`).
+- En `qa`/`prod` la bandera `monex.stub.login.enabled` hereda `false` de la base: el controlador no
+  se registra y la ruta responde **404 real**.
+- El endpoint es de andamiaje: se retira cuando exista el login real
+  `POST /api/v1/auth/{application_id}/login` (F1/F3).
+
+### Arranque sin base de datos ni secretos (modo standalone)
+
+Para levantar el proceso en local sin PostgreSQL, sin Flyway/JPA y sin exigir
+`monex.secrets.required`:
+
+```bash
+export SPRING_PROFILES_ACTIVE=dev
+export MONEX_STUB_STANDALONE=true
+./mvnw -pl auth-service spring-boot:run
+```
+
+- El modo es opt-in (`monex.stub.standalone`, default `false` incluso en dev): activarlo queda
+  registrado en el log y omite la exigencia de secretos (`EnvironmentProfileValidator`).
+- Solo para desarrollo local: nunca se activa en ambientes desplegados.
+
 ### Swagger UI (solo perfil dev)
 
 Con `SPRING_PROFILES_ACTIVE=dev` y el arranque de arriba:
@@ -80,5 +115,9 @@ base) y ambas rutas responden 404; `/api/v1/internal/**` sigue exigiendo JWT.
   rutas absolutas de Windows y POSIX; usa una ruta existente o el prefijo `MONEX_SECRET_`.
 - **`Flyway` no encuentra las migraciones en IT**: las pruebas de Testcontainers usan
   `filesystem:../database` porque se ejecutan dentro del módulo `auth-service`.
+- **Arranque standalone falla con `InvalidDataAccessResourceUsageException` o pide DataSource**:
+  verifica que la variable sea exactamente `MONEX_STUB_STANDALONE=true` (relajación
+  `monex.stub.standalone`); `StubStandaloneEnvironmentPostProcessor` excluye de forma condicional
+  los auto-configs de JDBC/Flyway/JPA solo con esa bandera.
 - **OpenSAML no resuelve**: es normal fuera de este repo; el POM padre ya declara el repositorio de
   Shibboleth.

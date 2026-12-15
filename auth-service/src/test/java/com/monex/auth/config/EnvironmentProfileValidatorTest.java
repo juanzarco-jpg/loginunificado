@@ -58,7 +58,7 @@ class EnvironmentProfileValidatorTest {
         properties.setRequired(Map.of("clave de firma", "token-signing-key-inexistente"));
         EnvironmentProfileValidator validator = new EnvironmentProfileValidator(
                 new MockEnvironment().withProperty("spring.profiles.active", "dev"), properties,
-                new PlaceholderSecretResolver(properties));
+                new PlaceholderSecretResolver(properties), new StubProperties());
 
         assertThatThrownBy(validator::validateRequiredSecrets)
                 .isInstanceOf(PlaceholderSecretResolver.MissingSecretException.class)
@@ -79,6 +79,6 @@ class EnvironmentProfileValidatorTest {
             environment.setActiveProfiles(profile);
         }
         return new EnvironmentProfileValidator(environment, SECRETS_PROPERTIES,
-                new PlaceholderSecretResolver(SECRETS_PROPERTIES));
+                new PlaceholderSecretResolver(SECRETS_PROPERTIES), new StubProperties());
     }
 }

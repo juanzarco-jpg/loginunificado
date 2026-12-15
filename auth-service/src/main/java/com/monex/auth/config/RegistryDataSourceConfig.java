@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource;
 
 import javax.sql.DataSource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -14,8 +15,13 @@ import org.springframework.context.annotation.Configuration;
  * <p>
  * La contrasena no viaja en la configuracion: se resuelve en runtime desde OpenShift Secrets (RNF-001, DEC-004). Si el
  * secreto obligatorio no esta disponible, el arranque falla de inmediato (fail-fast).
+ *
+ * <p>
+ * En modo standalone (US-003, {@code monex.stub.standalone=true}, opt-in de desarrollo local) el bean no se crea: el
+ * proceso arranca sin base de datos y el arranque de Flyway queda omitido junto con el auto-config de JPA.
  */
 @Configuration
+@ConditionalOnProperty(name = StubProperties.STANDALONE_PROPERTY, havingValue = "false", matchIfMissing = true)
 public class RegistryDataSourceConfig {
 
     @Bean

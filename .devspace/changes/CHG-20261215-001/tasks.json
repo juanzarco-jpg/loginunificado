@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "task_id": "TASK-001",
+      "title": "Crear StubProperties con monex.stub.login.enabled y monex.stub.standalone",
+      "description": "Crear `auth-service/src/main/java/com/monex/auth/config/StubProperties.java` con `@ConfigurationProperties(prefix = \"monex.stub\")` siguiendo el patrón de `DocsProperties`: clase anidada `Login` con `enabled` (default `false`) y campo `standalone` (default `false`). Sin dependencias nuevas y sin tocar `monex.secrets.required` de ningún perfil (AC-05, AC-03).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-05"],
+      "test_refs": ["SCN-005"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Crear los DTO de entrada y salida del stub de login",
+      "description": "Crear `auth-service/src/main/java/com/monex/auth/web/StubLoginRequest.java` (record con `id` y `app`, validación Bean Validation: `id` @NotBlank @Size(min=1,max=64); `app` @NotBlank con @Pattern case-insensitive con literal equivalente, sincronizado con `ApplicationIdValidator.FORMAT` por un test guardian porque el atributo de la anotacion requiere una constante de compilacion) y `web/StubLoginResponse.java` (record con `status`, `authenticated`, `message`, `received`, `applicationId`, `correlationId`, `timestamp`). No emitir token, claims ni jti (AC-01, AC-02).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01", "AC-02"],
+      "test_refs": ["SCN-001", "SCN-002"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Implementar StubLoginController sin dependencias externas",
+      "description": "Crear `auth-service/src/main/java/com/monex/auth/web/StubLoginController.java`: `@RestController` + `@RequestMapping(\"/api/v1/stub\")` + `@PostMapping(\"/login\")` + `@ConditionalOnProperty(prefix = \"monex.stub.login\", name = \"enabled\", havingValue = \"true\")`. Recibe `@Valid @RequestBody StubLoginRequest`, normaliza `app` con `ApplicationIdValidator.normalize(...)` y compone `StubLoginResponse` con `status`=STUB_IN_CONSTRUCTION, `authenticated`=false, los valores recibidos, el applicationId normalizado, el correlationId leído de `RequestContextProvider` y la marca de tiempo. NO inyectar ApplicationRegistry, IdentityProvider, TokenService, AuditRecorder ni repositorios: sin llamadas a Entra ID/WSO2 ni a la base de datos (AC-02, AC-03).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-02", "AC-03"],
+      "test_refs": ["SCN-001", "SCN-003"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "Permitir la ruta stub en SecurityConfig sin relajar el resto",
+      "description": "En `auth-service/src/main/java/com/monex/auth/config/SecurityConfig.java` añadir `.requestMatchers(\"/api/v1/stub/**\").permitAll()` antes de `anyRequest().authenticated()`, con comentario que explique que la ruta solo existe en dev. No tocar la regla `authenticated()` de `/api/v1/internal/**` ni el permitAll de las rutas de documentación OpenAPI (US-002) (AC-04).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-04"],
+      "test_refs": ["SCN-004"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["str_replace"]
+    },
+    {
+      "task_id": "TASK-005",
+      "title": "Configurar por ambiente y el modo standalone de arranque local",
+      "description": "En `application.yml` (base) declarar `monex.stub.login.enabled: false` y `monex.stub.standalone: false`; en `application-dev.yml` declarar `monex.stub.login.enabled: true`. qa/prod no se tocan: heredan el false de la base. Implementar el modo standalone opt-in: `RegistryDataSourceConfig` no crea `DataSource` y `StubStandaloneEnvironmentPostProcessor` excluye auto-configs de JDBC/Flyway/JPA cuando `monex.stub.standalone=true`; `EnvironmentProfileValidator` omite la exigencia de `monex.secrets.required` en ese modo, de modo que el endpoint sea invocable en dev sin base de datos ni secretos y sin fallar por configuración (AC-03, AC-05).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-03", "AC-05"],
+      "test_refs": ["SCN-005", "SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["str_replace"]
+    },
+    {
+      "task_id": "TASK-006",
+      "title": "Pruebas del endpoint stub, su validación, su seguridad y su estado por ambiente",
+      "description": "Crear `auth-service/src/test/java/com/monex/auth/web/StubLoginEndpointIT.java` (200 con received.id/received.app, applicationId normalizado, status STUB_IN_CONSTRUCTION, authenticated=false, correlationId presente; 400 por id vacío y por app con formato inválido, con el sobre de error común), `StubLoginDisabledIT.java` (404 real con la propiedad deshabilitada), `StubLoginSecurityIT.java` (patrón de InternalPingSecurityIT: la ruta stub responde 200 sin token y `/api/v1/internal/ping` sigue 401 sin token), `StubPropertiesTest.java` (defaults/binding/YAML por perfil y omisión de secretos en standalone), `StubLoginRequestTest.java` (Bean Validation y sincronía con el formato canónico), `StubLoginIsolationTest.java` (sin dependencias de proveedor/persistencia/red) y `StubStandaloneIT.java` (contexto completo sin DataSource/JPA/secretos; endpoint 200). No modificar los guardianes PackageBoundaryArchitectureTest ni NoSecretsInRepositoryTest (AC-01..AC-06).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06"],
+      "test_refs": ["SCN-001", "SCN-002", "SCN-003", "SCN-004", "SCN-005", "SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["write_file"]
+    },
+    {
+      "task_id": "TASK-007",
+      "title": "Documentar la propiedad monex.stub y el flujo local del stub",
+      "description": "Actualizar `docs/configuration-contract.md` con la sección `monex.stub` (tabla base/dev/qa-prod de `monex.stub.login.enabled` y `monex.stub.standalone`) y `docs/runbook-local.md` con el modo standalone y un ejemplo de `curl` contra `POST /api/v1/stub/login`. Registrar en el delta de arquitectura del change la ruta stub y la propiedad de entorno (AC-05, AC-07 implícito de trazabilidad documental).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-05"],
+      "test_refs": ["SCN-005"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["str_replace"]
+    },
+    {
+      "task_id": "TASK-008",
+      "title": "Gate final: build en verde con guardianes y umbrales intactos",
+      "description": "Ejecutar `./mvnw clean verify` completo (unitarias + IT con Docker + Spotless/Checkstyle en validate + JaCoCo 0.80/0.70). Confirmar que PackageBoundaryArchitectureTest y NoSecretsInRepositoryTest pasan SIN modificaciones, que los umbrales de JaCoCo de auth-service/pom.xml no se relajaron y que no se añadió ningún secreto a monex.secrets.required en ningún perfil. Reportar los archivos creados/modificados y el ejemplo de petición para el endpoint (AC-06).",
+      "story_id": "US-003",
+      "status": "done",
+      "acceptance_criteria_refs": ["AC-06"],
+      "test_refs": ["SCN-003", "SCN-006"],
+      "suggested_profile": "sdd-dev",
+      "required_tools": ["run_command"]
+    }
+  ]
+}

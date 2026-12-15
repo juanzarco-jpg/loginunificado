@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "scenario_id": "SCN-001",
+      "title": "El endpoint stub responde 200 con los valores recibidos y el estado simulado",
+      "description": "IT de contexto completo (patrón OpenApiDocumentationIT): POST /api/v1/stub/login con {\"id\":\"req-001\",\"app\":\"banca-personas\"} en perfil dev con monex.stub.login.enabled=true responde 200 con status=STUB_IN_CONSTRUCTION, authenticated=false, received.id=req-001, received.app=banca-personas, applicationId=banca-personas, message explicativo, correlationId no vacío y timestamp presente; y la respuesta NO contiene token, claims ni jti.",
+      "story_id": "US-003",
+      "type": "integration",
+      "expected_result": "200 con el JSON de stub: valores recibidos, applicationId normalizado, estado simulado en construcción y correlación; sin token ni claims (AC-01, AC-02).",
+      "acceptance_criteria_refs": ["US-003#1", "US-003#2"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-002",
+      "title": "La validación de la entrada rechaza id vacío y app con formato inválido",
+      "description": "IT del endpoint: POST con {\"id\":\"\",\"app\":\"banca-personas\"} y POST con {\"id\":\"req-001\",\"app\":\"NO VALIDO\"} (y app ausente) responden HTTP 400 con el sobre de error común de specs/architecture 15.5: error=VALIDATION_ERROR, errorDescription, correlationId y timestamp; el controlador no construye la respuesta de error a mano.",
+      "story_id": "US-003",
+      "type": "integration",
+      "expected_result": "400 con el sobre de error común y VALIDATION_ERROR en todos los casos inválidos (AC-01).",
+      "acceptance_criteria_refs": ["US-003#1"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-003",
+      "title": "El endpoint no depende de Entra ID, WSO2, catálogo, base de datos ni auditoría",
+      "description": "Tests estructurales por reflexión comprueban que el stub no inyecta ApplicationRegistry, IdentityProvider, EntraIdProvider, Wso2Provider, TokenService, AuditRecorder ni ApplicationRepository; y que la respuesta del endpoint no contiene token, claims ni jti. Complementa la verificación de que el arranque en modo standalone no requiere base de datos ni secretos.",
+      "story_id": "US-003",
+      "type": "unit",
+      "expected_result": "El stub no referencia ninguna dependencia externa ni el catálogo; la respuesta no simula identidad autenticada (AC-02, AC-03).",
+      "acceptance_criteria_refs": ["US-003#2", "US-003#3"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-004",
+      "title": "La ruta stub se invoca sin credencial y la ruta interna sigue protegida",
+      "description": "IT de seguridad (@WebMvcTest, patrón InternalPingSecurityIT): GET/POST sobre /api/v1/stub/login sin token responde 200; GET /api/v1/internal/ping sin token sigue respondiendo 401; el X-Correlation-Id se propaga en la respuesta.",
+      "story_id": "US-003",
+      "type": "integration",
+      "expected_result": "La ruta stub responde 200 sin JWT y las reglas de seguridad previas siguen intactas: /api/v1/internal/** exige token (AC-04).",
+      "acceptance_criteria_refs": ["US-003#4"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-005",
+      "title": "El endpoint solo existe en dev y sus propiedades tienen defaults seguros",
+      "description": "IT de contexto completo con monex.stub.login.enabled=false: POST /api/v1/stub/login responde 404 real (no una respuesta simulada). Test estructural de propiedades: la base declara monex.stub.login.enabled=false y monex.stub.standalone=false, application-dev.yml declara enabled=true y qa/prod heredan false; StubStandaloneIT arranca el contexto completo con standalone=true sin DataSource/JPA/secretos e invoca el endpoint. La IT de endpoint deshabilitado comprueba el 404 real.",
+      "story_id": "US-003",
+      "type": "integration",
+      "expected_result": "404 real fuera de dev; enabled solo en dev; standalone opt-in y deshabilitado por defecto (AC-05).",
+      "acceptance_criteria_refs": ["US-003#5"],
+      "status": "passing"
+    },
+    {
+      "scenario_id": "SCN-006",
+      "title": "El quality gate sigue en verde sin relajar guardianes ni umbrales",
+      "description": "Gate de build: ./mvnw clean verify en verde (Spotless, Checkstyle, JaCoCo con los umbrales 0.80/0.70 sin modificar) y guardianes PackageBoundaryArchitectureTest y NoSecretsInRepositoryTest pasando sin cambios; ningún perfil incorpora secretos nuevos en monex.secrets.required.",
+      "story_id": "US-003",
+      "type": "integration",
+      "expected_result": "BUILD SUCCESS con guardianes y umbrales intactos y sin secretos nuevos (AC-03, AC-06).",
+      "acceptance_criteria_refs": ["US-003#3", "US-003#6"],
+      "status": "passing"
+    }
+  ]
+}

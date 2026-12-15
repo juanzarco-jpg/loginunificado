@@ -69,6 +69,23 @@ interfaz. `SecurityConfig` permite `/swagger-ui/**`, `/swagger-ui.html` y `/v3/a
 solo mientras el recurso exista; con las claves deshabilitadas ambas rutas responden 404 y las reglas de
 `/api/v1/internal/**` (JWT) y de actuator no cambian.
 
+## `monex.stub` (stub de login de andamiaje — US-003)
+
+| Propiedad | Base | `dev` | `qa` / `prod` |
+|---|---|---|---|
+| `monex.stub.login.enabled` | `false` | `true` | heredan `false` de la base |
+| `monex.stub.standalone` | `false` | `false` (opt-in por variable) | `false` |
+
+La bandera de intención es `monex.stub.login.enabled` (`StubProperties`, default `false`): con la bandera
+deshabilitada el controlador no se registra y `POST /api/v1/stub/login` responde 404 real, nunca una respuesta
+simulada. El modo `monex.stub.standalone` es un opt-in de desarrollo local: `StubStandaloneEnvironmentPostProcessor`
+excluye DataSource/Flyway/JPA y `EnvironmentProfileValidator` omite secretos obligatorios; ambos comportamientos
+requieren la bandera explícita `true` y no cambian la configuración de ambientes desplegados.
+
+Variables de entorno de la terminal: `SPRING_PROFILES_ACTIVE` (perfil obligatorio) y `MONEX_STUB_STANDALONE` /
+`MONEX_STUB_LOGIN_ENABLED` — el prefijo relajado `MONEX_STUB_*` existe por conveniencia del arranque local; NO
+sustituye al contrato de secretos `MONEX_SECRET_*` (RNF-001) y no debe usarse para secretos.
+
 ## Perfiles
 
 | Ambiente | IdP interno | IdP externo | http en redirects | Fuente de verdad |

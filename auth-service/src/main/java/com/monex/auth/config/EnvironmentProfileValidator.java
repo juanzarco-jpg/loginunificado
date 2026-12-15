@@ -20,6 +20,8 @@ import org.springframework.stereotype.Component;
  * deduce por heuristica.</li>
  * <li>Si falta un secreto obligatorio, el arranque se aborta con mensaje explicito; nunca hay un valor por defecto
  * inseguro.</li>
+ * <li>Con {@code monex.stub.standalone=true} (US-003, opt-in de desarrollo local) se omite la exigencia de secretos
+ * obligatorios: el proceso arranca sin base de datos ni secretos para invocar el endpoint stub.</li>
  * </ul>
  */
 @Component
@@ -34,15 +36,19 @@ public class EnvironmentProfileValidator {
     private final SecretsProperties secretsProperties;
     private final PlaceholderSecretResolver secretResolver;
 
+    private final StubProperties stubProperties;
+
     public EnvironmentProfileValidator(Environment environment, SecretsProperties secretsProperties,
-            PlaceholderSecretResolver secretResolver) {
+            PlaceholderSecretResolver secretResolver, StubProperties stubProperties) {
         this.environment = environment;
         this.secretsProperties = secretsProperties;
         this.secretResolver = secretResolver;
+        this.stubProperties = stubProperties;
     }
 
     /**
-     * Verifica perfil y secretos durante la creacion del contexto: si algo falta, el arranque aborta.
+     * Verifica perfil y secretos durante la creacion del contexto: si algo falta, el arranque aborta, salvo en modo
+     * standalone (US-003), que omite la exigencia de secretos para el arranque local sin base de datos.
      */
     @PostConstruct
     public void validateOnStartup() {
@@ -81,6 +87,10 @@ public class EnvironmentProfileValidator {
      *             si falta algun secreto obligatorio
      */
     public void validateRequiredSecrets() {
+        if (stubProperties.isStandalone()) {
+            log.info("stub_standalone activo: se omite la exigencia de monex.secrets.required (US-003)");
+            return;
+        }
         secretsProperties.getRequired()
                 .forEach((description, reference) -> secretResolver.require(reference, description));
     }

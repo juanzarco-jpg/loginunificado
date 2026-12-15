@@ -49,6 +49,12 @@ monex:
   docs:
     swagger-ui:
       enabled: true
+  # Stub de login habilitado solo en este perfil (US-003). El modo standalone no se activa aqui:
+  # es opt-in por variable de entorno (MONEX_STUB_STANDALONE=true) para arrancar en local sin base
+  # de datos ni secretos; el comportamiento por defecto de dev no cambia.
+  stub:
+    login:
+      enabled: true
 
 springdoc:
   api-docs:

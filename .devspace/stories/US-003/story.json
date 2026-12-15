@@ -1,0 +1,22 @@
+{
+  "id": "US-003",
+  "title": "Endpoint de login inicial en modo mock/stub, invocable en dev sin dependencias externas",
+  "description": "Como desarrollador backend del módulo Authenticator, quiero invocar un endpoint de login simulado (stub) que valide `id` y `app` y devuelva el estado de autenticación en construcción, para poder probar el contrato HTTP de la fachada (RF-001) en local sin conectar con Microsoft Entra ID, WSO2 ni APIs externas, y sin exigir secretos nuevos.",
+  "actor": "Desarrollador backend (Qualtop)",
+  "priority": "Medium",
+  "effort": "S",
+  "status": "done",
+  "acceptance_criteria": [
+    "AC-01 — El endpoint `POST /api/v1/stub/login` recibe un cuerpo JSON con los campos `id` y `app`; `id` es obligatorio, no vacío y de 1 a 64 caracteres, y `app` es obligatorio y cumple el formato canónico de `application_id` reusando `ApplicationIdValidator` (una sola implementación por regla, specs/modules 3.2). Si falta un campo o su formato es inválido, responde HTTP 400 con el sobre de error común de specs/architecture 15.5 (`error`, `errorDescription`, `correlationId`, `timestamp`) y el código `VALIDATION_ERROR`, nunca una respuesta construida a mano por el controlador.",
+    "AC-02 — Con una entrada válida responde HTTP 200 con un JSON de prueba que incluye: los valores recibidos (`received.id`, `received.app`), el `applicationId` normalizado, un estado simulado explícito de autenticación en construcción (`status` = `STUB_IN_CONSTRUCTION` y `authenticated` = `false`), un mensaje que aclara que la autenticación real no está implementada en este corte, el `correlationId` de la solicitud y la marca de tiempo. No emite token, ni claims, ni `jti`: no simula el sobre de §15.4 porque no hay identidad autenticada.",
+    "AC-03 — El endpoint no realiza ninguna llamada de red ni consulta persistencia: no inyecta el catálogo de aplicaciones (`ApplicationRegistry`), ni los adaptadores de Entra ID o WSO2, ni el emisor de tokens, ni el `AuditRecorder`; no se exige ningún secreto nuevo de Entra ID ni de WSO2 y no se modifica `monex.secrets.required` de ningún perfil.",
+    "AC-04 — El endpoint es invocable en entorno local (perfil `dev`) sin credencial: la ruta `/api/v1/stub/**` está en `permitAll` de `SecurityConfig` antes de `anyRequest().authenticated()`, por lo que responde 200 sin JWT; la cabecera `X-Correlation-Id` se propaga en la respuesta mediante el filtro de correlación existente y las reglas de seguridad previas no se relajan.",
+    "AC-05 — El endpoint está deshabilitado por defecto y solo existe en `dev`: la propiedad `monex.stub.login.enabled` vale `false` en la configuración base y en `qa`/`prod` (que la heredan) y `true` solo en `application-dev.yml`; con la propiedad deshabilitada el controlador no se registra y la ruta responde HTTP 404 real, nunca una respuesta simulada.",
+    "AC-06 — El corte no relaja el quality gate: `./mvnw clean verify` queda en verde con Spotless, Checkstyle y los umbrales de JaCoCo sin modificar, y los guardianes `PackageBoundaryArchitectureTest` y `NoSecretsInRepositoryTest` siguen pasando sin cambios."
+  ],
+  "linked_requirements": [
+    "RF-001"
+  ],
+  "notes": "Corte de andamiaje para probar el contrato HTTP de la fachada antes de F1/F3. El endpoint es deliberadamente stub: no pertenece al contrato de §15.2 y por eso vive bajo `/api/v1/stub/**`, no bajo `/api/v1/auth/**` (que queda reservado para el login real por `application_id`). Al completar la autenticación real, este endpoint se retira.",
+  "created_at": "2026-12-14"
+}

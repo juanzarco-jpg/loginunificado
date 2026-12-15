@@ -16,8 +16,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  *
  * <p>
  * Configuracion minima de F0: resource server JWT parametrizado, endpoints de observabilidad publicos, las rutas de
- * documentacion OpenAPI 3 (US-002) y una ruta interna protegida que permite verificar AC-05. Los flujos OIDC y SAML
- * reales pertenecen a F3.
+ * documentacion OpenAPI 3 (US-002), el stub de login de andamiaje (US-003) y una ruta interna protegida que permite
+ * verificar AC-05. Los flujos OIDC y SAML reales pertenecen a F3.
  */
 @Configuration
 @EnableWebSecurity
@@ -39,8 +39,12 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info",
                                 "/actuator/prometheus")
-                        .permitAll().requestMatchers("/api/v1/internal/**").authenticated().anyRequest()
-                        .authenticated())
+                        .permitAll()
+                        // Stub de login de andamiaje (US-003): invocable sin credencial para probar el contrato
+                        // HTTP en dev. El permitAll no crea la ruta: con monex.stub.login.enabled=false el
+                        // controlador no se registra y la peticion cae al 404 real (AC-04, AC-05).
+                        .requestMatchers("/api/v1/stub/**").permitAll().requestMatchers("/api/v1/internal/**")
+                        .authenticated().anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
                 .addFilterBefore(requestContextFilter, UsernamePasswordAuthenticationFilter.class).build();
     }
